@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { useStore, athletesOnVersion } from '@/lib/store';
+import { useStore, athletesOnVersion, fullName } from '@/lib/store';
 import { PageHeader, VersionPill, EmptyState, Avatar } from '@/components/kit';
 
 export default function ProgramsPage() {
@@ -42,17 +42,17 @@ export default function ProgramsPage() {
           action={<Button onClick={() => setOpen(true)} data-testid="button-empty-new-program"><Plus className="mr-1.5 h-4 w-4" /> Create first program</Button>}
         />
       ) : (
-        <div className="overflow-hidden rounded-md border border-card-border bg-card">
-          <div className="hidden grid-cols-[1fr_260px_140px_32px] gap-4 border-b-2 border-foreground/80 px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground md:grid">
-            <span>Program</span><span>Versions</span><span>Athletes</span><span />
+        <div className="overflow-hidden rounded-lg border border-card-border bg-card card-soft">
+          <div className="hidden grid-cols-[minmax(0,1fr)_240px_180px_32px] gap-4 border-b border-border px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground md:grid">
+            <span>Program</span><span>Versions</span><span>Assigned athlete</span><span />
           </div>
           <ul className="divide-y divide-border stagger">
             {data.programs.map((p) => {
-              const assigned = p.versions.flatMap((v) => athletesOnVersion(data, v.id));
+              const assigned = p.versions.flatMap((v) => athletesOnVersion(data, v.id))[0];
               const weeks = Math.max(0, ...p.versions.map((v) => v.weeks.length));
               return (
                 <li key={p.id}>
-                  <Link href={`/programs/${p.id}`} data-testid={`link-program-${p.id}`} className="group grid gap-3 px-4 py-4 transition-colors hover:bg-muted/40 md:grid-cols-[1fr_260px_140px_32px] md:items-center md:gap-4">
+                  <Link href={`/programs/${p.id}`} data-testid={`link-program-${p.id}`} className="group grid gap-3 px-4 py-4 transition-colors hover:bg-muted/40 md:grid-cols-[minmax(0,1fr)_240px_180px_32px] md:items-center md:gap-4">
                     <div className="min-w-0">
                       <div className="font-display text-2xl font-bold uppercase leading-tight">{p.name}</div>
                       <div className="truncate text-xs text-muted-foreground">{weeks} weeks · {p.description || 'No description'}</div>
@@ -60,13 +60,17 @@ export default function ProgramsPage() {
                     <div className="flex flex-wrap gap-1">
                       {[...p.versions].reverse().map((v) => <VersionPill key={v.id} status={v.status} number={v.number} />)}
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex -space-x-2">
-                        {assigned.slice(0, 4).map((a) => <span key={a.id} className="rounded-full ring-2 ring-card"><Avatar first={a.firstName} last={a.lastName} size="sm" /></span>)}
-                      </div>
-                      <span className="font-mono text-xs text-muted-foreground" data-testid={`text-assigned-${p.id}`}>{assigned.length} assigned</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      {assigned ? (
+                        <>
+                          <Avatar first={assigned.firstName} last={assigned.lastName} size="sm" />
+                          <span className="truncate text-sm font-medium" data-testid={`text-assigned-${p.id}`}>{fullName(assigned)}</span>
+                        </>
+                      ) : (
+                        <span className="font-mono text-xs text-muted-foreground" data-testid={`text-assigned-${p.id}`}>Unassigned</span>
+                      )}
                     </div>
-                    <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground md:block" />
+                    <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-teal-icon md:block" />
                   </Link>
                 </li>
               );

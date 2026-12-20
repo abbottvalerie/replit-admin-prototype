@@ -125,8 +125,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...p,
           versions: p.versions.map((v) => (v.id === versionId ? { ...v, status: 'archived' } : v)),
         })),
-      assignAthletes: (ids, programId, versionId, startDate) =>
-        patchAthletes((a) => ({ ...a, assignment: { programId, versionId, startDate } }), ids),
+      assignAthletes: (ids, programId, versionId, startDate) => {
+        const targetId = ids[0];
+        if (!targetId) return;
+        patch((d) => ({
+          ...d,
+          athletes: d.athletes.map((a) => {
+            if (a.id === targetId) return { ...a, assignment: { programId, versionId, startDate } };
+            if (a.assignment?.programId === programId) return { ...a, assignment: null };
+            return a;
+          }),
+        }));
+      },
       moveAthletes: (ids, versionId) =>
         patchAthletes((a) => (a.assignment ? { ...a, assignment: { ...a.assignment, versionId } } : a), ids),
       unassignAthlete: (id) => patchAthletes((a) => ({ ...a, assignment: null }), [id]),
