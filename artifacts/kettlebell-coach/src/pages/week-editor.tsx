@@ -148,19 +148,33 @@ export default function WeekEditorPage() {
                     </div>
                     {s.blocks.map((b) => (
                       <div key={b.id} className="border-b border-border last:border-0">
-                        <div className="flex items-center gap-2 bg-muted/40 px-3 py-1">
+                        <div className="flex items-center gap-2 bg-muted/40 px-3 py-1.5">
                           <span className="h-3 w-1 rounded-full bg-[#04A7C2]" />
                           {ro ? (
                             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{b.name}</span>
                           ) : (
-                            <input value={b.name} onChange={(e) => updBlock(s.id, b.id, (x) => ({ ...x, name: e.target.value }))} data-testid={`input-block-name-${b.id}`} className="w-64 rounded-sm border border-transparent bg-transparent px-1 font-mono text-[11px] font-semibold uppercase tracking-wider outline-none hover:border-border focus:border-foreground" />
+                            <input
+                              value={b.name}
+                              onChange={(e) => updBlock(s.id, b.id, (x) => ({ ...x, name: e.target.value }))}
+                              data-testid={`input-block-name-${b.id}`}
+                              className="w-48 rounded-sm border border-transparent bg-transparent px-1 font-mono text-[11px] font-semibold uppercase tracking-wider outline-none hover:border-border focus:border-ring focus:bg-card"
+                            />
                           )}
                           {!ro && (
-                            <div className="ml-auto flex gap-1">
-                              <button onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: [...x.exercises, blankExercise()] }))} data-testid={`button-add-exercise-${b.id}`} className="flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground">
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: [...x.exercises, blankExercise()] }))}
+                                data-testid={`button-add-exercise-${b.id}`}
+                                className="inline-flex items-center gap-1 rounded bg-selected px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-selected-foreground transition-colors hover:bg-[#04A7C2]/20"
+                              >
                                 <Plus className="h-3 w-3" /> Exercise
                               </button>
-                              <button onClick={() => updSession(s.id, (x) => ({ ...x, blocks: x.blocks.filter((y) => y.id !== b.id) }))} data-testid={`button-delete-block-${b.id}`} className="rounded px-1.5 py-0.5 text-muted-foreground hover:text-destructive" title="Delete block">
+                              <button
+                                onClick={() => updSession(s.id, (x) => ({ ...x, blocks: x.blocks.filter((y) => y.id !== b.id) }))}
+                                data-testid={`button-delete-block-${b.id}`}
+                                className="rounded p-1 text-muted-foreground hover:text-destructive"
+                                title="Delete block"
+                              >
                                 <Trash2 className="h-3 w-3" />
                               </button>
                             </div>
