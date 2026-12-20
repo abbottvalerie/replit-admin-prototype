@@ -13,6 +13,12 @@ import { PageHeader, VersionPill, Avatar, EmptyState, fmtDate, weekOfProgram } f
 
 type Dlg = { kind: 'publish' | 'assign' | 'move'; version: Version } | null;
 
+const STATUS_RANK: Record<Version['status'], number> = {
+  published: 0,
+  draft: 1,
+  archived: 2,
+};
+
 export default function ProgramDetailPage() {
   const { programId } = useParams<{ programId: string }>();
   const store = useStore();
@@ -30,9 +36,22 @@ export default function ProgramDetailPage() {
       <EmptyState title="Program not found" body="It may belong to the other prototype workspace." action={<Button asChild variant="outline"><Link href="/programs">Back to programs</Link></Button>} />
     );
   }
-  const versions = [...program.versions].sort((a, b) => b.number - a.number);
-  const published = versions.filter((v) => v.status === 'published');
+
   const assignedAthlete = data.athletes.find((a) => a.status !== 'removed' && a.assignment?.programId === program.id) ?? null;
+  const assignedVersionId = assignedAthlete?.assignment?.versionId ?? null;
+
+  // Active version always at the top: assigned version first, then published (newest first), then drafts (newest first), then archived (newest first)
+  const versions = [...program.versions].sort((a, b) => {
+    const aAssigned = a.id === assignedVersionId ? 0 : 1;
+    const bAssigned = b.id === assignedVersionId ? 0 : 1;
+    if (aAssigned !== bAssigned) return aAssigned - bAssigned;
+    if (STATUS_RANK[a.status] !== STATUS_RANK[b.status]) return STATUS_RANK[a.status] - STATUS_RANK[b.status];
+    return b.number - a.number;
+  });
+
+  const published = [...program.versions].filter((v) => v.status === 'published').sort((a, b) => b.number - a.number);
+  const verOf = (id: string) => program.versions.find((v) => v.id === id);
+  const assignedVersion = assignedVersionId ? verOf(assignedVersionId) : null;
 
   const open = (kind: 'publish' | 'assign' | 'move', version: Version) => {
     setPickedId(kind === 'move' && assignedAthlete ? assignedAthlete.id : null);
@@ -41,7 +60,6 @@ export default function ProgramDetailPage() {
 
   const assignable = data.athletes.filter((a) => a.status === 'active' && a.assignment?.programId !== program.id);
   const canMoveTo = (v: Version) => !!assignedAthlete && assignedAthlete.assignment?.versionId !== v.id;
-  const verOf = (id: string) => program.versions.find((v) => v.id === id);
 
   const doPublish = () => {
     if (!dlg) return;
@@ -75,10 +93,60 @@ export default function ProgramDetailPage() {
         <ArrowLeft className="h-3 w-3" /> Programs
       </Link>
       <PageHeader
-        eyebrow={`${program.versions.length} versions · ${assignedAthlete ? fullName(assignedAthlete) : 'Unassigned'}`}
+        eyebrow={`${program.versions.length} versions`}
         title={program.name}
         sub={program.description}
       />
+
+      {/* Assigned athlete bar at the top */}
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border border-sidebar-border bg-[#01262C] dark:bg-[#0F181A] px-5 py-4 text-white sm:flex-row sm:items-center card-soft rise" data-testid="card-assigned-athlete">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          {assignedAthlete ? (
+            <>
+              <Avatar first={assignedAthlete.firstName} last={assignedAthlete.lastName} size="md" />
+              <div className="min-w-0">
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#5CE6D8]">Assigned athlete</div>
+                <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                  <span className="text-base font-semibold text-white">{fullName(assignedAthlete)}</span>
+                  {assignedVersion && (
+                    <span className="rounded bg-[#0B3E47] ring-1 ring-[#04A7C2]/40 px-1.5 py-0.5 font-mono text-[11px] text-[#5CE6D8]">
+                      v{assignedVersion.number}
+                    </span>
+                  )}
+                  <span className="font-mono text-xs text-white/70">
+                    from {fmtDate(assignedAthlete.assignment!.startDate)} · wk {weekOfProgram(assignedAthlete.assignment!.startDate)}
+                  </span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#5CE6D8]">Assigned athlete</div>
+              <p className="mt-0.5 text-sm text-white/75">No athlete assigned to this program yet.</p>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {assignedAthlete ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-white/80 hover:bg-white/10 hover:text-white"
+              data-testid={`button-unassign-top-${assignedAthlete.id}`}
+              onClick={() => {
+                store.unassignAthlete(assignedAthlete.id);
+                toast({ title: `${assignedAthlete.firstName} unassigned`, description: 'Program is now open for another athlete.' });
+              }}
+            >
+              <UserMinus className="mr-1.5 h-3.5 w-3.5" /> Unassign
+            </Button>
+          ) : published[0] ? (
+            <Button size="sm" onClick={() => open('assign', published[0])} data-testid="button-assign-top">
+              <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Assign athlete
+            </Button>
+          ) : null}
+        </div>
+      </div>
 
       {justPublished && (() => {
         const v = verOf(justPublished);
@@ -95,132 +163,100 @@ export default function ProgramDetailPage() {
         );
       })()}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <ol className="relative space-y-4 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-px before:bg-border">
-          {versions.map((v) => {
-            const on = athletesOnVersion(data, v.id);
-            const newerPublished = v.status === 'published' && published[0]?.id === v.id;
-            return (
-              <li key={v.id} className="relative pl-11 rise" data-testid={`card-version-${v.id}`}>
-                <span className={cn('absolute left-0 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 bg-card font-mono text-xs font-bold', v.status === 'published' ? 'border-[#22C55E] text-[#15803D] dark:text-[#22C55E]' : v.status === 'draft' ? 'border-dashed border-foreground/40' : 'border-border text-muted-foreground')}>
-                  v{v.number}
-                </span>
-                <div className={cn('rounded-lg border bg-card card-soft', v.status === 'draft' ? 'border-dashed border-foreground/30' : 'border-card-border', v.status === 'archived' && 'opacity-70')}>
-                  <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
-                    <span className="font-display text-2xl font-bold uppercase">Version {v.number}</span>
-                    <VersionPill status={v.status} />
-                    {newerPublished && published.length > 0 && <span className="font-mono text-[10px] uppercase tracking-wider text-[#15803D] dark:text-[#22C55E]">Latest published</span>}
-                    <span className="ml-auto font-mono text-[11px] text-muted-foreground">{v.publishedAt ? `Published ${fmtDate(v.publishedAt)}` : `Created ${fmtDate(v.createdAt)}`}</span>
-                  </div>
-                  <div className="px-4 py-3">
-                    <p className="mb-3 text-sm text-muted-foreground">{v.changelog}</p>
-                    <div className="mb-3">
-                      <div className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">Assigned athlete</div>
-                      {on.length === 0 ? (
-                        <div className="text-xs italic text-muted-foreground">{v.status === 'draft' ? 'Drafts cannot be assigned. Publish first.' : 'No athlete on this version.'}</div>
-                      ) : (
-                        <ul className="divide-y divide-border rounded border border-border">
-                          {on.map((a) => (
-                            <li key={a.id} className="flex flex-wrap items-center gap-2.5 px-3 py-2 text-sm" data-testid={`row-on-version-${a.id}`}>
-                              <Avatar first={a.firstName} last={a.lastName} size="sm" />
-                              <span className="font-medium">{fullName(a)}</span>
-                              <span className="ml-auto font-mono text-[11px] text-muted-foreground">from {fmtDate(a.assignment!.startDate)} · wk {weekOfProgram(a.assignment!.startDate)}</span>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
-                                data-testid={`button-unassign-${a.id}`}
-                                onClick={() => {
-                                  store.unassignAthlete(a.id);
-                                  toast({ title: `${a.firstName} unassigned`, description: 'Program is now open for another athlete.' });
-                                }}
-                              >
-                                <UserMinus className="mr-1 h-3.5 w-3.5" /> Unassign
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="mb-3 flex flex-wrap gap-1.5">
-                      {v.weeks.map((w) => (
-                        <Link key={w.id} href={`/programs/${program.id}/versions/${v.id}/weeks/${w.id}`} data-testid={`link-week-${w.id}`} className="group flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] uppercase tracking-wider hover:border-foreground hover:bg-muted transition-colors">
-                          Wk {w.number} <span className="text-muted-foreground">· {w.sessions.length}s</span>
-                          <ChevronRight className="h-3 w-3 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all" />
-                        </Link>
-                      ))}
-                      {v.weeks.length === 0 && <span className="text-xs text-muted-foreground">No weeks.</span>}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                      {v.status === 'draft' && (
-                        <>
-                          <Button size="sm" onClick={() => open('publish', v)} data-testid={`button-publish-${v.id}`}><Rocket className="mr-1.5 h-3.5 w-3.5" /> Publish</Button>
-                          {v.weeks[0] && (
-                            <Button size="sm" variant="outline" onClick={() => navigate(`/programs/${program.id}/versions/${v.id}/weeks/${v.weeks[0].id}`)} data-testid={`button-edit-${v.id}`}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit weeks</Button>
-                          )}
-                        </>
-                      )}
-                      {v.status === 'published' && (
-                        <>
-                          <Button
-                            size="sm"
-                            onClick={() => open('assign', v)}
-                            disabled={!!assignedAthlete}
-                            title={assignedAthlete ? `Only one athlete can be assigned per program — unassign ${assignedAthlete.firstName} first.` : undefined}
-                            data-testid={`button-assign-${v.id}`}
-                          >
-                            <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Assign athlete
-                          </Button>
-                          {canMoveTo(v) && (
-                            <Button size="sm" variant="outline" onClick={() => open('move', v)} data-testid={`button-move-${v.id}`}>
-                              <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5" /> Move {assignedAthlete?.firstName} here
-                            </Button>
-                          )}
-                          {on.length === 0 && (
-                            <Button size="sm" variant="ghost" onClick={() => { store.archiveVersion(program.id, v.id); toast({ title: `v${v.number} archived` }); }} data-testid={`button-archive-${v.id}`}><Archive className="mr-1.5 h-3.5 w-3.5" /> Archive</Button>
-                          )}
-                        </>
-                      )}
-                      {v.status !== 'draft' && v.weeks[0] && (
-                        <Button size="sm" variant="ghost" onClick={() => navigate(`/programs/${program.id}/versions/${v.id}/weeks/${v.weeks[0].id}`)} data-testid={`button-view-${v.id}`}><Eye className="mr-1.5 h-3.5 w-3.5" /> View</Button>
-                      )}
-                      <Button size="sm" variant="ghost" onClick={() => doDuplicate(v)} data-testid={`button-duplicate-${v.id}`}><Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate as draft</Button>
-                    </div>
-                    {v.status === 'published' && assignedAthlete && (
-                      <p className="mt-2 text-[11px] text-muted-foreground">
-                        Only one athlete can be assigned per program. Unassign {assignedAthlete.firstName} to assign someone else.
-                      </p>
+      <ol className="relative space-y-4 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-px before:bg-border">
+        {versions.map((v) => {
+          const on = athletesOnVersion(data, v.id).slice(0, 1);
+          const isActive = v.id === assignedVersionId || (!assignedVersionId && v.status === 'published' && published[0]?.id === v.id);
+          const newerPublished = v.status === 'published' && published[0]?.id === v.id;
+          return (
+            <li key={v.id} className="relative pl-11 rise" data-testid={`card-version-${v.id}`}>
+              <span className={cn('absolute left-0 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 bg-card font-mono text-xs font-bold', v.status === 'published' ? 'border-[#22C55E] text-[#15803D] dark:text-[#22C55E]' : v.status === 'draft' ? 'border-dashed border-foreground/40' : 'border-border text-muted-foreground')}>
+                v{v.number}
+              </span>
+              <div className={cn('rounded-lg border bg-card card-soft', v.status === 'draft' ? 'border-dashed border-foreground/30' : 'border-card-border', v.status === 'archived' && 'opacity-70')}>
+                <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
+                  <span className="font-display text-2xl font-bold uppercase">Version {v.number}</span>
+                  <VersionPill status={v.status} />
+                  {isActive && <span className="rounded-sm bg-selected px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-selected-foreground">Active</span>}
+                  {newerPublished && !isActive && <span className="font-mono text-[10px] uppercase tracking-wider text-[#15803D] dark:text-[#22C55E]">Latest published</span>}
+                  <span className="ml-auto font-mono text-[11px] text-muted-foreground">{v.publishedAt ? `Published ${fmtDate(v.publishedAt)}` : `Created ${fmtDate(v.createdAt)}`}</span>
+                </div>
+                <div className="px-4 py-3">
+                  <p className="mb-3 text-sm text-muted-foreground">{v.changelog}</p>
+                  <div className="mb-3">
+                    <div className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">Assigned athlete</div>
+                    {on.length === 0 ? (
+                      <div className="text-xs italic text-muted-foreground">{v.status === 'draft' ? 'Drafts cannot be assigned. Publish first.' : 'No athlete on this version.'}</div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2.5 rounded border border-border px-3 py-2 text-sm" data-testid={`row-on-version-${on[0].id}`}>
+                        <Avatar first={on[0].firstName} last={on[0].lastName} size="sm" />
+                        <span className="font-medium">{fullName(on[0])}</span>
+                        <span className="ml-auto font-mono text-[11px] text-muted-foreground">from {fmtDate(on[0].assignment!.startDate)} · wk {weekOfProgram(on[0].assignment!.startDate)}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                          data-testid={`button-unassign-${on[0].id}`}
+                          onClick={() => {
+                            store.unassignAthlete(on[0].id);
+                            toast({ title: `${on[0].firstName} unassigned`, description: 'Program is now open for another athlete.' });
+                          }}
+                        >
+                          <UserMinus className="mr-1 h-3.5 w-3.5" /> Unassign
+                        </Button>
+                      </div>
                     )}
                   </div>
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {v.weeks.map((w) => (
+                      <Link key={w.id} href={`/programs/${program.id}/versions/${v.id}/weeks/${w.id}`} data-testid={`link-week-${w.id}`} className="group flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] uppercase tracking-wider hover:border-foreground hover:bg-muted transition-colors">
+                        Wk {w.number} <span className="text-muted-foreground">· {w.sessions.length}s</span>
+                        <ChevronRight className="h-3 w-3 opacity-0 -ml-1 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+                      </Link>
+                    ))}
+                    {v.weeks.length === 0 && <span className="text-xs text-muted-foreground">No weeks.</span>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {v.status === 'draft' && (
+                      <>
+                        <Button size="sm" onClick={() => open('publish', v)} data-testid={`button-publish-${v.id}`}><Rocket className="mr-1.5 h-3.5 w-3.5" /> Publish</Button>
+                        {v.weeks[0] && (
+                          <Button size="sm" variant="outline" onClick={() => navigate(`/programs/${program.id}/versions/${v.id}/weeks/${v.weeks[0].id}`)} data-testid={`button-edit-${v.id}`}><Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit weeks</Button>
+                        )}
+                      </>
+                    )}
+                    {v.status === 'published' && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => open('assign', v)}
+                          disabled={!!assignedAthlete}
+                          title={assignedAthlete ? `Only one athlete can be assigned per program — unassign ${assignedAthlete.firstName} first.` : undefined}
+                          data-testid={`button-assign-${v.id}`}
+                        >
+                          <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Assign athlete
+                        </Button>
+                        {canMoveTo(v) && (
+                          <Button size="sm" variant="outline" onClick={() => open('move', v)} data-testid={`button-move-${v.id}`}>
+                            <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5" /> Move {assignedAthlete?.firstName} here
+                          </Button>
+                        )}
+                        {on.length === 0 && (
+                          <Button size="sm" variant="ghost" onClick={() => { store.archiveVersion(program.id, v.id); toast({ title: `v${v.number} archived` }); }} data-testid={`button-archive-${v.id}`}><Archive className="mr-1.5 h-3.5 w-3.5" /> Archive</Button>
+                        )}
+                      </>
+                    )}
+                    {v.status !== 'draft' && v.weeks[0] && (
+                      <Button size="sm" variant="ghost" onClick={() => navigate(`/programs/${program.id}/versions/${v.id}/weeks/${v.weeks[0].id}`)} data-testid={`button-view-${v.id}`}><Eye className="mr-1.5 h-3.5 w-3.5" /> View</Button>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => doDuplicate(v)} data-testid={`button-duplicate-${v.id}`}><Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate as draft</Button>
+                  </div>
                 </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        <aside className="space-y-4 h-fit lg:sticky lg:top-6">
-          <div className="rounded-lg border border-sidebar-border bg-[#01262C] dark:bg-[#0F181A] p-4 text-white card-soft">
-            <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#5CE6D8]">
-              <span>Assigned athlete</span>
-              <span className="text-white/60">1 max</span>
-            </div>
-            {!assignedAthlete ? (
-              <p className="text-sm text-white/70">No athlete assigned to this program yet.</p>
-            ) : (
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate text-white font-medium">{fullName(assignedAthlete)}</span>
-                <span className="rounded bg-[#0B3E47] ring-1 ring-[#04A7C2]/40 px-1.5 py-0.5 font-mono text-[11px] text-[#5CE6D8]">
-                  v{verOf(assignedAthlete.assignment!.versionId)?.number}
-                </span>
               </div>
-            )}
-          </div>
-          <div className="rounded-lg border border-card-border bg-card p-4 text-xs leading-relaxed text-muted-foreground card-soft">
-            <div className="mb-1 font-display text-base font-semibold uppercase text-foreground">How versions work</div>
-            Each program holds <b className="text-foreground">one athlete</b> at a time. <b className="text-foreground">Publish</b> makes a version available. <b className="text-foreground">Assign</b> starts an athlete on it. <b className="text-foreground">Move</b> switches your assigned athlete to a newer published version — always a separate, deliberate step.
-          </div>
-        </aside>
-      </div>
+            </li>
+          );
+        })}
+      </ol>
 
       <Dialog open={!!dlg} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent className="max-w-lg">
@@ -251,7 +287,7 @@ export default function ProgramDetailPage() {
             <>
               <DialogHeader>
                 <DialogTitle className="font-display text-3xl uppercase">Assign athlete to v{dlg.version.number}</DialogTitle>
-                <DialogDescription>Pick one athlete and the date their Week 1 starts. Each program can be assigned to one athlete.</DialogDescription>
+                <DialogDescription>Pick one athlete and the date their Week 1 starts.</DialogDescription>
               </DialogHeader>
               {assignable.length === 0 ? (
                 <div className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">

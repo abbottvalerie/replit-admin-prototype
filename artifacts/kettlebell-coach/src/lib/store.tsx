@@ -49,7 +49,23 @@ const StoreContext = createContext<Ctx | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('populated');
   const [all, setAll] = useState<Record<Mode, WorkspaceData>>(() => ({ populated: seedPopulated(), fresh: seedFresh() }));
-  const data = all[mode];
+  const raw = all[mode];
+  // Guarantee at most one athlete is assigned per program even across HMR state
+  const data = useMemo<WorkspaceData>(() => {
+    const seenPrograms = new Set<string>();
+    let changed = false;
+    const athletes = raw.athletes.map((a) => {
+      if (a.status !== 'removed' && a.assignment) {
+        if (seenPrograms.has(a.assignment.programId)) {
+          changed = true;
+          return { ...a, assignment: null };
+        }
+        seenPrograms.add(a.assignment.programId);
+      }
+      return a;
+    });
+    return changed ? { ...raw, athletes } : raw;
+  }, [raw]);
 
   const patch = useCallback(
     (fn: (d: WorkspaceData) => WorkspaceData) => setAll((prev) => ({ ...prev, [mode]: fn(prev[mode]) })),
