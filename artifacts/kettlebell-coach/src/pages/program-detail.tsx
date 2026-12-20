@@ -83,8 +83,8 @@ export default function ProgramDetailPage() {
         const behind = v ? movable(v).filter((a) => verOf(a.assignment!.versionId)?.status !== 'draft') : [];
         if (!v || !behind.length) return null;
         return (
-          <div className="mb-6 flex flex-col gap-3 rounded-md border-l-4 border-accent bg-accent/15 p-4 sm:flex-row sm:items-center rise" data-testid="banner-published">
-            <Info className="h-5 w-5 shrink-0" />
+          <div className="mb-6 flex flex-col gap-3 rounded-lg border border-[#04A7C2]/40 border-l-4 border-l-[#00B8A5] bg-selected p-4 sm:flex-row sm:items-center rise" data-testid="banner-published">
+            <Info className="h-5 w-5 shrink-0 text-teal-icon" />
             <div className="flex-1 text-sm">
               <b>v{v.number} is published.</b> {behind.map((a) => a.firstName).join(' and ')} {behind.length > 1 ? 'are' : 'is'} still on{' '}
               {[...new Set(behind.map((a) => `v${verOf(a.assignment!.versionId)?.number}`))].join(', ')} — nothing changed for them. Move them only when you're ready.
@@ -94,21 +94,21 @@ export default function ProgramDetailPage() {
         );
       })()}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <ol className="relative space-y-4 before:absolute before:left-[15px] before:top-2 before:bottom-2 before:w-px before:bg-border">
           {versions.map((v) => {
             const on = athletesOnVersion(data, v.id);
             const newerPublished = v.status === 'published' && published[0]?.id === v.id;
             return (
               <li key={v.id} className="relative pl-11 rise" data-testid={`card-version-${v.id}`}>
-                <span className={cn('absolute left-0 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 bg-background font-mono text-xs font-bold', v.status === 'published' ? 'border-[hsl(152_38%_30%)]' : v.status === 'draft' ? 'border-dashed border-foreground/40' : 'border-border text-muted-foreground')}>
+                <span className={cn('absolute left-0 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 bg-card font-mono text-xs font-bold', v.status === 'published' ? 'border-[#22C55E] text-[#15803D] dark:text-[#22C55E]' : v.status === 'draft' ? 'border-dashed border-foreground/40' : 'border-border text-muted-foreground')}>
                   v{v.number}
                 </span>
-                <div className={cn('rounded-md border bg-card', v.status === 'draft' ? 'border-dashed border-foreground/30' : 'border-card-border', v.status === 'archived' && 'opacity-70')}>
+                <div className={cn('rounded-lg border bg-card card-soft', v.status === 'draft' ? 'border-dashed border-foreground/30' : 'border-card-border', v.status === 'archived' && 'opacity-70')}>
                   <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
                     <span className="font-display text-2xl font-bold uppercase">Version {v.number}</span>
                     <VersionPill status={v.status} />
-                    {newerPublished && published.length > 0 && <span className="font-mono text-[10px] uppercase tracking-wider text-[hsl(152_45%_28%)]">Latest published</span>}
+                    {newerPublished && published.length > 0 && <span className="font-mono text-[10px] uppercase tracking-wider text-[#15803D] dark:text-[#22C55E]">Latest published</span>}
                     <span className="ml-auto font-mono text-[11px] text-muted-foreground">{v.publishedAt ? `Published ${fmtDate(v.publishedAt)}` : `Created ${fmtDate(v.createdAt)}`}</span>
                   </div>
                   <div className="px-4 py-3">
@@ -169,25 +169,25 @@ export default function ProgramDetailPage() {
         </ol>
 
         <aside className="space-y-4 h-fit lg:sticky lg:top-6">
-          <div className="rounded-md bg-sidebar p-4 text-sidebar-foreground">
-            <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-sidebar-foreground/60">Who is on what</div>
+          <div className="rounded-lg border border-sidebar-border bg-[#01262C] dark:bg-[#0F181A] p-4 text-white card-soft">
+            <div className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#5CE6D8]">Who is on what</div>
             {onProgram.length === 0 ? (
-              <p className="text-sm text-sidebar-foreground/70">No athletes on this program yet.</p>
+              <p className="text-sm text-white/70">No athletes on this program yet.</p>
             ) : (
               <ul className="space-y-2">
                 {onProgram.map((a) => {
                   const v = verOf(a.assignment!.versionId);
                   return (
                     <li key={a.id} className="flex items-center justify-between text-sm">
-                      <span className="text-sidebar-accent-foreground">{fullName(a)}</span>
-                      <span className="rounded bg-sidebar-accent px-1.5 py-0.5 font-mono text-[11px] text-accent">v{v?.number}</span>
+                      <span className="text-white">{fullName(a)}</span>
+                      <span className="rounded bg-[#0B3E47] ring-1 ring-[#04A7C2]/40 px-1.5 py-0.5 font-mono text-[11px] text-[#5CE6D8]">v{v?.number}</span>
                     </li>
                   );
                 })}
               </ul>
             )}
           </div>
-          <div className="rounded-md border border-border p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-card-border bg-card p-4 text-xs leading-relaxed text-muted-foreground card-soft">
             <div className="mb-1 font-display text-base font-semibold uppercase text-foreground">How versions work</div>
             <b className="text-foreground">Publish</b> makes a version available. <b className="text-foreground">Assign</b> starts a new athlete on it. <b className="text-foreground">Move</b> switches an athlete already mid-program — always a separate, deliberate step.
           </div>
@@ -202,7 +202,7 @@ export default function ProgramDetailPage() {
                 <DialogTitle className="font-display text-3xl uppercase">Publish v{dlg.version.number}?</DialogTitle>
                 <DialogDescription>Publishing locks this version's content and makes it available for new assignments.</DialogDescription>
               </DialogHeader>
-              <div className="rounded-md border-l-4 border-accent bg-accent/15 p-3 text-sm">
+              <div className="rounded-md border border-[#04A7C2]/35 border-l-4 border-l-[#00B8A5] bg-selected p-3 text-sm">
                 <b>Nobody moves automatically.</b>{' '}
                 {onProgram.length ? (
                   <>

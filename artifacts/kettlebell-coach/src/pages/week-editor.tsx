@@ -77,25 +77,25 @@ export default function WeekEditorPage() {
         <Link href={`/programs/${program.id}`} className="mb-3 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground" data-testid="link-back-program">
           <ArrowLeft className="h-3 w-3" /> {program.name}
         </Link>
-        <div className="mb-4 flex flex-wrap items-end gap-3 border-b-2 border-foreground/90 pb-3">
+        <div className="mb-4 flex flex-wrap items-end gap-3 border-b border-border pb-3">
           <h1 className="font-display text-4xl font-bold uppercase leading-none md:text-5xl">Week {week?.number ?? '—'}</h1>
           <VersionPill status={version.status} number={version.number} />
           <span className="font-mono text-[11px] text-muted-foreground">{week ? `${week.sessions.length} sessions · ${week.sessions.reduce((n, s) => n + s.blocks.reduce((m, b) => m + b.exercises.length, 0), 0)} exercises` : ''}</span>
         </div>
         {ro && (
-          <div className="mb-4 flex flex-col gap-3 rounded-md bg-sidebar px-4 py-3 text-sidebar-foreground sm:flex-row sm:items-center rise" data-testid="banner-readonly">
-            <Lock className="h-4 w-4 text-accent" />
-            <p className="flex-1 text-sm">v{version.number} is <b className="text-sidebar-accent-foreground">{version.status}</b> and read-only — athletes may be training from it. Changes go in a new draft.</p>
-            <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={dup} data-testid="button-duplicate-to-draft"><Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate into new draft</Button>
+          <div className="mb-4 flex flex-col gap-3 rounded-lg border border-sidebar-border bg-[#01262C] dark:bg-[#0F181A] px-4 py-3 text-white sm:flex-row sm:items-center rise" data-testid="banner-readonly">
+            <Lock className="h-4 w-4 text-[#5CE6D8]" />
+            <p className="flex-1 text-sm text-white/85">v{version.number} is <b className="text-white">{version.status}</b> and read-only — athletes may be training from it. Changes go in a new draft.</p>
+            <Button size="sm" onClick={dup} data-testid="button-duplicate-to-draft"><Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate into new draft</Button>
           </div>
         )}
       </div>
 
-      <div className="grid gap-4 px-4 md:grid-cols-[150px_1fr] md:px-8">
+      <div className="grid gap-4 px-4 md:grid-cols-[150px_minmax(0,1fr)] md:px-8">
         <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
           {version.weeks.map((w) => (
             <div key={w.id} className="group relative shrink-0">
-              <Link href={`${base}/${w.id}`} data-testid={`link-week-tab-${w.number}`} className={cn('flex items-center justify-between rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors', w.id === weekId ? 'bg-foreground text-background' : 'hover:bg-muted')}>
+              <Link href={`${base}/${w.id}`} data-testid={`link-week-tab-${w.number}`} className={cn('flex items-center justify-between rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors', w.id === weekId ? 'bg-selected text-selected-foreground font-semibold ring-1 ring-[#04A7C2]/30' : 'hover:bg-muted')}>
                 <span>Week {w.number}</span>
                 <span className="opacity-60">{w.sessions.length}</span>
               </Link>
@@ -148,8 +148,8 @@ export default function WeekEditorPage() {
                     </div>
                     {s.blocks.map((b) => (
                       <div key={b.id} className="border-b border-border last:border-0">
-                        <div className="flex items-center gap-2 bg-background/60 px-3 py-1">
-                          <span className="h-3 w-1 rounded-full bg-accent" />
+                        <div className="flex items-center gap-2 bg-muted/40 px-3 py-1">
+                          <span className="h-3 w-1 rounded-full bg-[#04A7C2]" />
                           {ro ? (
                             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{b.name}</span>
                           ) : (

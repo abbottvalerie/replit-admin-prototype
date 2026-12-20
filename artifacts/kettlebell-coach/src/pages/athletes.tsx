@@ -60,9 +60,9 @@ export default function AthletesPage() {
         </Button>
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4 min-w-0">
-          <div className="rounded-md border border-card-border bg-card p-4" data-testid="panel-seats">
+          <div className="rounded-lg border border-card-border bg-card p-4 card-soft" data-testid="panel-seats">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">Seats</div>
@@ -80,7 +80,7 @@ export default function AthletesPage() {
               {Array.from({ length: Math.max(INCLUDED, used) }).map((_, i) => {
                 const a = counted[i];
                 return (
-                  <div key={i} className={cn('h-2.5 flex-1 rounded-sm transition-colors duration-500', !a ? 'bg-muted' : a.status === 'active' ? 'bg-foreground' : 'bg-accent', i >= INCLUDED && 'ring-1 ring-destructive ring-offset-1')} title={a ? fullName(a) : 'Open seat'} />
+                  <div key={i} className={cn('h-2.5 flex-1 rounded-sm transition-colors duration-500', !a ? 'bg-muted' : a.status === 'active' ? 'bg-[#00B8A5]' : 'bg-[#F5A524]', i >= INCLUDED && 'ring-1 ring-destructive ring-offset-1')} title={a ? fullName(a) : 'Open seat'} />
                 );
               })}
             </div>
@@ -97,7 +97,7 @@ export default function AthletesPage() {
             <Panel dense>
               <div className="flex gap-1 border-b border-border px-2 py-1.5">
                 {(['all', 'active', 'invited', 'removed'] as const).map((f) => (
-                  <button key={f} data-testid={`filter-${f}`} onClick={() => setFilter(f)} className={cn('rounded px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors', filter === f ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted')}>
+                  <button key={f} data-testid={`filter-${f}`} onClick={() => setFilter(f)} className={cn('rounded px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors', filter === f ? 'bg-selected text-selected-foreground font-semibold' : 'text-muted-foreground hover:bg-muted')}>
                     {f}
                   </button>
                 ))}

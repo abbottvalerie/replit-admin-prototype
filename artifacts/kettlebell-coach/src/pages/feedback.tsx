@@ -6,7 +6,7 @@ import { useStore, fullName } from '@/lib/store';
 import type { Effort } from '@/lib/types';
 import { PageHeader, Avatar, EffortPill, EmptyState, fmtDate, AthletePill } from '@/components/kit';
 
-const effortBar: Record<Effort, string> = { Easy: 'bg-[hsl(152_38%_30%)]', Moderate: 'bg-accent', Hard: 'bg-destructive' };
+const effortBar: Record<Effort, string> = { Easy: 'bg-[#22C55E]', Moderate: 'bg-[#F5A524]', Hard: 'bg-destructive' };
 const effortH: Record<Effort, string> = { Easy: 'h-1/3', Moderate: 'h-2/3', Hard: 'h-full' };
 
 export default function FeedbackPage() {

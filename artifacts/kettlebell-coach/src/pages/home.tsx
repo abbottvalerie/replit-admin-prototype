@@ -21,7 +21,7 @@ export default function HomePage() {
       <div className="mb-4 grid grid-cols-4 gap-1">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className={cn('h-full bg-accent transition-transform duration-700 origin-left', i < done ? 'scale-x-100' : 'scale-x-0')} />
+            <div className={cn('h-full bg-[#00B8A5] transition-transform duration-700 origin-left', i < done ? 'scale-x-100' : 'scale-x-0')} />
           </div>
         ))}
       </div>
@@ -30,11 +30,11 @@ export default function HomePage() {
           const ok = steps[s.key];
           return (
             <li key={s.key} className="flex items-center gap-4 py-4" data-testid={`step-${s.key}`}>
-              <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-mono text-sm transition-colors', ok ? 'border-transparent bg-[hsl(152_38%_30%)] text-[hsl(42_30%_96%)]' : 'border-foreground/25')}>
+              <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-mono text-sm transition-colors', ok ? 'border-transparent bg-[#22C55E] text-[#01262C]' : 'border-border text-muted-foreground')}>
                 {ok ? <Check className="h-4 w-4" /> : String(i + 1).padStart(2, '0')}
               </span>
               <div className="min-w-0 flex-1">
-                <div className={cn('font-display text-xl font-semibold uppercase', ok && 'text-muted-foreground line-through decoration-2 decoration-accent')}>{s.title}</div>
+                <div className={cn('font-display text-xl font-semibold uppercase', ok && 'text-muted-foreground line-through decoration-2 decoration-[#04A7C2]')}>{s.title}</div>
                 <div className="text-sm text-muted-foreground">{s.body}</div>
               </div>
               {!ok && (
@@ -74,8 +74,8 @@ export default function HomePage() {
       const a = data.athletes.find((x) => x.id === f.athleteId)!;
       return { id: f.id, icon: AlertTriangle, tone: 'text-destructive', title: `${a.firstName} logged a Hard session`, body: `Week ${f.week} · ${f.sessionName} — "${f.note.slice(0, 90)}${f.note.length > 90 ? '…' : ''}"`, href: `/athletes/${a.id}/feedback`, cta: 'Read' };
     }),
-    ...invited.map((a) => ({ id: a.id, icon: MailWarning, tone: 'text-[hsl(38_70%_35%)]', title: `${fullName(a)} hasn't accepted`, body: `Invite sent ${daysAgoLabel(a.invitedDaysAgo)} to ${a.email}`, href: '/athletes', cta: 'Resend' })),
-    ...unassigned.map((a) => ({ id: a.id + 'u', icon: UserX, tone: 'text-foreground', title: `${fullName(a)} has no program`, body: 'Active athlete, nothing on the calendar.', href: '/programs', cta: 'Assign' })),
+    ...invited.map((a) => ({ id: a.id, icon: MailWarning, tone: 'text-[#F5A524]', title: `${fullName(a)} hasn't accepted`, body: `Invite sent ${daysAgoLabel(a.invitedDaysAgo)} to ${a.email}`, href: '/athletes', cta: 'Resend' })),
+    ...unassigned.map((a) => ({ id: a.id + 'u', icon: UserX, tone: 'text-teal-icon', title: `${fullName(a)} has no program`, body: 'Active athlete, nothing on the calendar.', href: '/programs', cta: 'Assign' })),
     ...drafts.map(({ p, v }) => ({ id: v.id, icon: FileClock, tone: 'text-muted-foreground', title: `${p.name} v${v.number} is still a draft`, body: v.changelog, href: `/programs/${p.id}`, cta: 'Review' })),
   ];
 
@@ -132,8 +132,8 @@ export default function HomePage() {
             </ul>
           </Panel>
           {setup && (
-            <div className="rounded-md border border-border px-4 py-3 text-xs text-muted-foreground">
-              <Check className="mr-1 inline h-3.5 w-3.5 text-[hsl(152_38%_30%)]" /> Setup complete · trial ends {fmtDate(new Date(Date.now() + data.trialDaysLeft * 86400000).toISOString().slice(0, 10))}
+            <div className="rounded-lg border border-card-border bg-card px-4 py-3 text-xs text-muted-foreground card-soft">
+              <Check className="mr-1 inline h-3.5 w-3.5 text-[#22C55E]" /> Setup complete · trial ends {fmtDate(new Date(Date.now() + data.trialDaysLeft * 86400000).toISOString().slice(0, 10))}
             </div>
           )}
         </div>

@@ -35,7 +35,7 @@ export default function ProfilePage() {
   return (
     <>
       <PageHeader eyebrow="Account" title="Profile" sub="What athletes see on invites and programs." />
-      <form onSubmit={save} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <form onSubmit={save} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Panel title="Business">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -62,10 +62,10 @@ export default function ProfilePage() {
         </div>
         <div className="h-fit lg:sticky lg:top-6">
           <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground mb-2">Invite preview</div>
-          <div className="overflow-hidden rounded-md border border-card-border bg-card">
-            <div className="h-1.5 bg-[repeating-linear-gradient(90deg,hsl(var(--accent))_0_16px,hsl(var(--foreground))_16px_32px)]" />
+          <div className="overflow-hidden rounded-lg border border-card-border bg-card card-soft">
+            <div className="h-1.5 bg-gradient-to-r from-[#01262C] via-[#04A7C2] to-[#00B8A5]" />
             <div className="p-5">
-              <span className="flex h-11 w-11 items-center justify-center rounded-md bg-foreground text-accent"><BellMark className="h-6 w-6" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-md bg-[#01262C]"><BellMark className="h-6 w-6" variant="light" /></span>
               <div className="mt-3 font-display text-2xl font-bold uppercase leading-tight">{form.business || 'Your business name'}</div>
               <div className="text-sm text-muted-foreground">Coached by {form.name || '—'}{form.location && ` · ${form.location}`}</div>
               {form.certification && <div className="mt-2 inline-block rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider">{form.certification}</div>}
