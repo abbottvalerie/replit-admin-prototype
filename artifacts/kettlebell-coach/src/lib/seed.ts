@@ -123,7 +123,7 @@ export function seedPopulated(): WorkspaceData {
     trialDaysLeft: 9,
     athletes: [
       { id: 'ath-aoife', firstName: 'Aoife', lastName: 'Gallagher', email: 'aoife.gallagher@mail.ie', status: 'active', invitedDaysAgo: 41, joinedDaysAgo: 40, assignment: { programId: prg, versionId: v2, startDate: iso(-28) } },
-      { id: 'ath-ben', firstName: 'Ben', lastName: 'Kowalski', email: 'ben.kowalski@proton.me', status: 'active', invitedDaysAgo: 22, joinedDaysAgo: 21, assignment: null },
+      { id: 'ath-ben', firstName: 'Ben', lastName: 'Kowalski', email: 'ben.kowalski@proton.me', status: 'active', invitedDaysAgo: 22, joinedDaysAgo: 21, assignment: { programId: prg, versionId: v2, startDate: iso(-14) } },
       { id: 'ath-chloe', firstName: 'Chloe', lastName: 'Tan', email: 'chloe.tan@fastmail.com', status: 'active', invitedDaysAgo: 8, joinedDaysAgo: 6, assignment: null },
       { id: 'ath-dan', firstName: 'Dan', lastName: "O'Connor", email: 'dan.oconnor@gmail.com', status: 'invited', invitedDaysAgo: 3, assignment: null },
       { id: 'ath-erin', firstName: 'Erin', lastName: 'Patel', email: 'erin.patel@outlook.com', status: 'removed', invitedDaysAgo: 60, joinedDaysAgo: 58, assignment: null },

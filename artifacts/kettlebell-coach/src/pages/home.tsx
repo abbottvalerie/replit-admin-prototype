@@ -3,6 +3,7 @@ import { Check, ArrowRight, AlertTriangle, MailWarning, UserX, FileClock, Timer 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useStore, setupProgress, fullName } from '@/lib/store';
+import { PLAN, seatHolders } from '@/lib/plan';
 import { PageHeader, Panel, Stat, Avatar, EffortPill, VersionPill, daysAgoLabel, weekOfProgram, fmtDate } from '@/components/kit';
 
 export default function HomePage() {
@@ -11,7 +12,7 @@ export default function HomePage() {
   const firstName = data.coach.name.split(' ')[0];
   const list = [
     { key: 'business', title: 'Name your business', body: 'Athletes see this on every invite and program.', href: data.coach.business ? '/profile' : '/welcome', cta: 'Add details' },
-    { key: 'invite', title: 'Invite your first athlete', body: 'Five athlete seats are included on your plan.', href: '/athletes', cta: 'Invite athlete' },
+    { key: 'invite', title: 'Invite your first athlete', body: `${PLAN.includedAthletes} athletes are included on your plan.`, href: '/athletes', cta: 'Invite athlete' },
     { key: 'program', title: 'Build a program', body: 'Weeks, sessions, blocks and exercises — down to cadence and tempo.', href: '/programs', cta: 'Create program' },
     { key: 'assign', title: 'Assign it with a start date', body: 'Publish a version, then put an athlete on it.', href: '/programs', cta: 'Assign' },
   ] as const;
@@ -57,7 +58,7 @@ export default function HomePage() {
           {setup}
           <div className="space-y-4">
             <Stat label="Trial" value={`${data.trialDaysLeft} days`} sub="No card needed yet" tone="accent" />
-            <Stat label="Seats used" value={`${data.athletes.filter((a) => a.status !== 'removed').length}/5`} sub="Included athletes" />
+            <Stat label="Seats used" value={`${seatHolders(data.athletes).length}/${PLAN.includedAthletes}`} sub="Included athletes" />
           </div>
         </div>
       </>

@@ -1,45 +1,42 @@
-# [Project name]
+# Fix8 coach prototype
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, athletes, programs, feedback, billing), used to design the real coach area before it's built in the Fix8 platform. It uses fake data only: no login, no database, no payments.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
-
-## Stack
-
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- `pnpm --filter @workspace/kettlebell-coach run dev`: run the prototype (the app that matters).
+- `pnpm run typecheck`: typecheck everything.
+- The `api-server`, `db`, `api-spec`, `api-client-react` and `mockup-sandbox` packages are Replit template scaffolding. The prototype doesn't use them.
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- App: `artifacts/kettlebell-coach/src`
+	- `pages/`: one file per screen
+	- `components/kit.tsx`: shared pieces
+	- `components/shell.tsx`: menu and layout
+- Data model: `lib/types.ts`. Sample data: `lib/seed.ts` ("populated" and "fresh coach" modes). All actions: `lib/store.tsx`.
+- **Prices and seat rules: `lib/plan.ts` only.** Never hard-code a price or seat count in a page.
+- Theme: `lib/theme.tsx` and `index.css`, using Fix8 brand colours for light and dark.
 
-## Architecture decisions
+## Product decisions (agreed with Val; keep these when changing screens)
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **A published version can be assigned to many athletes**, each with their own start date. Each athlete follows one program at a time; assigning a new one switches them.
+- **Drafts can't be assigned.** Publishing locks a version, and changes go into a new draft ("Duplicate as draft").
+- **Publishing never moves anyone.** Moving athletes to a newer version is a separate, explicit step, and they keep their start date and current week.
+- **Plan: Coach Pro**, A$25/month or A$250/year, 10 athletes included, extra athletes A$1.29/athlete/month, 30-day trial (all in `lib/plan.ts`).
+- **A pending invite does not use a seat.** An athlete uses a seat once they accept.
 
-## Product
+## Concepts still being decided (don't build further on them without asking)
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Coach profile fields: bio, location, certification and timezone. The real platform doesn't store these yet.
+- Exercise fields: the real platform uses number ranges for weight, sets, reps, time, cadence (rpm) and RPE, plus exercise type, modality, a video link and a "required" flag. It has no "tempo" field. The prototype's free-text fields are a stand-in.
+- Seat states for athletes who already pay for Pro themselves (they move onto the coach's seat at their renewal date).
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Fix8 brand: gunmetal `#01262C`, teal `#02515E` (primary buttons), and teal light/glow `#04A7C2`/`#5CE6D8` for teal text and icons on dark. Use system fonts, with monospace for numbers.
+- The prototype is a design tool. Its rules get checked against the platform before anything is built for real.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Changes are synced through GitHub (`abbottvalerie/replit-admin-prototype`): Val edits in Replit, Claude edits locally on branches. Pull before you change anything.

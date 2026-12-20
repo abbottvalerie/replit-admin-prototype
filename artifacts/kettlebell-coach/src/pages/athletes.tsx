@@ -19,8 +19,10 @@ import { cn } from '@/lib/utils';
 import { useStore, fullName } from '@/lib/store';
 import type { Athlete } from '@/lib/types';
 import { PageHeader, Panel, Avatar, AthletePill, VersionPill, EmptyState, daysAgoLabel, fmtDate } from '@/components/kit';
+import { PLAN, money, seatHolders } from '@/lib/plan';
 
-const INCLUDED = 5;
+const INCLUDED = PLAN.includedAthletes;
+const EXTRA = money(PLAN.extraAthleteMonthly);
 
 export default function AthletesPage() {
   const { data, inviteAthlete, resendInvite, removeAthlete, restoreAthlete } = useStore();
@@ -30,7 +32,9 @@ export default function AthletesPage() {
   const [filter, setFilter] = useState<'all' | 'active' | 'invited' | 'removed'>('all');
   const [confirm, setConfirm] = useState<Athlete | null>(null);
 
-  const counted = data.athletes.filter((a) => a.status !== 'removed');
+  // Accepted athletes use a seat; pending invites don't until they accept.
+  const counted = seatHolders(data.athletes);
+  const pending = data.athletes.filter((a) => a.status === 'invited');
   const used = counted.length;
   const rows = data.athletes.filter((a) => (filter === 'all' ? a.status !== 'removed' : a.status === filter));
 
@@ -42,7 +46,13 @@ export default function AthletesPage() {
     const a = inviteAthlete({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim() });
     setForm({ firstName: '', lastName: '', email: '' });
     setErr(null);
-    toast({ title: `Invite sent to ${a.firstName}`, description: used + 1 > INCLUDED ? `Seat ${used + 1} — billed as an extra athlete after trial.` : `Seat ${used + 1} of ${INCLUDED} included.` });
+    toast({
+      title: `Invite sent to ${a.firstName}`,
+      description:
+        used + 1 > INCLUDED
+          ? `Once they accept they'll be athlete ${used + 1}: an extra seat at ${EXTRA}/month.`
+          : `They'll use a seat once they accept (${used + 1} of ${INCLUDED} included).`,
+    });
   };
 
   const programLabel = (a: Athlete) => {
@@ -80,11 +90,16 @@ export default function AthletesPage() {
               {Array.from({ length: Math.max(INCLUDED, used) }).map((_, i) => {
                 const a = counted[i];
                 return (
-                  <div key={i} className={cn('h-2.5 flex-1 rounded-sm transition-colors duration-500', !a ? 'bg-muted' : a.status === 'active' ? 'bg-[#00B8A5]' : 'bg-[#F5A524]', i >= INCLUDED && 'ring-1 ring-destructive ring-offset-1')} title={a ? fullName(a) : 'Open seat'} />
+                  <div key={i} className={cn('h-2.5 flex-1 rounded-sm transition-colors duration-500', a ? 'bg-[#00B8A5]' : 'bg-muted', i >= INCLUDED && 'ring-1 ring-destructive ring-offset-1')} title={a ? fullName(a) : 'Open seat'} />
                 );
               })}
             </div>
-            {used > INCLUDED && <p className="mt-2 text-xs text-destructive">{used - INCLUDED} extra athlete(s) at $8/athlete/month after trial.</p>}
+            {pending.length > 0 && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {pending.length} pending invite{pending.length === 1 ? '' : 's'}: no seat used until they accept.
+              </p>
+            )}
+            {used > INCLUDED && <p className="mt-2 text-xs text-destructive">{used - INCLUDED} extra athlete(s) at {EXTRA}/athlete/month after trial.</p>}
           </div>
 
           {data.athletes.length === 0 ? (
@@ -191,7 +206,7 @@ export default function AthletesPage() {
               <Send className="mr-1.5 h-4 w-4" /> Send invite
             </Button>
             <p className="text-[11px] text-muted-foreground">
-              {used < INCLUDED ? `${INCLUDED - used} included seat${INCLUDED - used === 1 ? '' : 's'} left.` : 'Included seats full — extras are $8/athlete/month.'} Invited athletes hold a seat.
+              {used < INCLUDED ? `${INCLUDED - used} included seat${INCLUDED - used === 1 ? '' : 's'} left.` : `Included seats full: extras are ${EXTRA}/athlete/month.`} An athlete uses a seat once they accept.
             </p>
           </form>
         </Panel>
