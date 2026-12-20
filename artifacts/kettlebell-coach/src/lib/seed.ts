@@ -1,0 +1,173 @@
+import type { Block, Exercise, Feedback, Session, Week, WorkspaceData } from './types';
+
+let n = 0;
+const id = (p: string) => `${p}-s${++n}`;
+const iso = (d: number) => {
+  const t = new Date();
+  t.setDate(t.getDate() + d);
+  return t.toISOString().slice(0, 10);
+};
+
+const ex = (name: string, f: Partial<Omit<Exercise, 'id' | 'name'>>): Exercise => ({
+  id: id('ex'),
+  name,
+  sets: '',
+  reps: '',
+  weight: '',
+  rpe: '',
+  duration: '',
+  tempo: '',
+  cadence: '',
+  rest: '',
+  notes: '',
+  ...f,
+});
+const block = (name: string, exercises: Exercise[]): Block => ({ id: id('bl'), name, exercises });
+
+function snatchSession(week: number, s: number, bump: boolean): Session {
+  const bell = week <= 2 ? '16kg' : week <= 3 ? '16kg' : '20kg';
+  const cadence = 14 + week + (s === 2 ? 2 : 0);
+  const names = ['Day A — Volume', 'Day B — Cadence', 'Day C — Test Sim'];
+  const conditioning =
+    s === 1
+      ? ex('Double KB Front Squat', { sets: '4', reps: '6', weight: '2x16kg', rpe: '7', tempo: '3-1-X', rest: '90s', notes: 'Elbows tight to ribs' })
+      : s === 2
+        ? ex('Farmer Carry', { sets: '3', duration: '0:45', weight: '2x24kg', rest: '60s', notes: 'Grip recovery — crush the handle' })
+        : ex('Suitcase Carry', { sets: '2', duration: '1:00', weight: '24kg', rest: '60s', notes: 'Per side, no lean' });
+  return {
+    id: id('ss'),
+    name: names[s - 1],
+    blocks: [
+      block('Warm-up', [
+        ex('Halo', { sets: '2', reps: '5/5', weight: '12kg', tempo: 'Slow', notes: 'Ribs down, glutes on' }),
+        ex('Goblet Squat Pry', { sets: '2', duration: '0:45', weight: '16kg', notes: 'Pry knees out at bottom' }),
+      ]),
+      block('Technique / Ballistics', [
+        ex('Two-hand Swing', { sets: '5', reps: '10', weight: '24kg', rpe: '6', rest: '30s', notes: 'Hike pass high, snap hips' }),
+        ex('High Pull', { sets: '3', reps: '5/5', weight: bell, rpe: '6', rest: '45s', notes: 'Pull the bell back, not up' }),
+      ]),
+      block('Snatch Volume', [
+        ex(s === 3 ? 'Snatch Test Simulation' : 'Snatch EMOM', {
+          sets: s === 3 ? '1' : String(8 + week + (bump ? 2 : 0)),
+          reps: s === 3 ? '100 total' : '6/6',
+          weight: bell,
+          rpe: s === 3 ? '9' : '7',
+          duration: s === 3 ? '5:00' : `${8 + week}:00`,
+          cadence: `${cadence} rpm`,
+          rest: s === 3 ? '—' : 'Rest of min',
+          notes: s === 3 ? 'Switch hands freely; hold cadence, no sprints' : 'Tame the arc, punch through at top',
+        }),
+      ]),
+      block('Conditioning / Finisher', [conditioning]),
+    ],
+  };
+}
+
+function snatchWeeks(count: number, bump = false): Week[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: id('wk'),
+    number: i + 1,
+    sessions: [1, 2, 3].map((s) => snatchSession(i + 1, s, bump)),
+  }));
+}
+
+function swingWeeks(): Week[] {
+  return [1, 2].map((w) => ({
+    id: id('wk'),
+    number: w,
+    sessions: [1, 2, 3].map((s) => ({
+      id: id('ss'),
+      name: ['Hinge Patterning', 'Swing Practice', 'Strength Pairing'][s - 1],
+      blocks: [
+        block('Warm-up', [ex('Hip Hinge Dowel Drill', { sets: '2', reps: '8', tempo: '3-0-1', notes: 'Three points of contact' })]),
+        block('Technique', [
+          ex('Kettlebell Deadlift', { sets: '3', reps: '8', weight: w === 1 ? '16kg' : '20kg', rpe: '6', rest: '60s', notes: 'Bell between mid-foot' }),
+          ex('Hike & Park', { sets: '5', reps: '1', weight: '12kg', rest: '20s', notes: 'Wrists high in the groin' }),
+        ]),
+        block('Swing Volume', [
+          ex('Two-hand Swing', { sets: String(5 + w * 2), reps: '10', weight: '12kg', rpe: '6', rest: '45s', notes: 'Float, then attack the backswing' }),
+        ]),
+        block('Finisher', [ex('Plank', { sets: '3', duration: '0:30', rest: '30s', notes: 'Squeeze everything' })]),
+      ],
+    })),
+  }));
+}
+
+export function seedPopulated(): WorkspaceData {
+  const prg = 'prg-snatch';
+  const v1 = 'ver-snatch-1';
+  const v2 = 'ver-snatch-2';
+  const v3 = 'ver-snatch-3';
+  const fb = (athleteId: string, week: number, session: number, effort: Feedback['effort'], note: string, daysAgo: number): Feedback => ({
+    id: id('fb'),
+    athleteId,
+    programId: prg,
+    versionId: v2,
+    week,
+    session,
+    sessionName: ['Day A — Volume', 'Day B — Cadence', 'Day C — Test Sim'][session - 1],
+    effort,
+    note,
+    date: iso(-daysAgo),
+  });
+  return {
+    coach: {
+      name: 'Sam Rivera',
+      email: 'sam@riverakettlebell.com',
+      business: 'Rivera Kettlebell Coaching',
+      location: 'Galway, Ireland',
+      bio: 'Snatch test prep, swing fundamentals and honest strength work. Every rep logged, every athlete seen.',
+      certification: 'StrongFirst SFG II',
+      timezone: 'Europe/Dublin',
+    },
+    trialDaysLeft: 9,
+    athletes: [
+      { id: 'ath-aoife', firstName: 'Aoife', lastName: 'Gallagher', email: 'aoife.gallagher@mail.ie', status: 'active', invitedDaysAgo: 41, joinedDaysAgo: 40, assignment: { programId: prg, versionId: v2, startDate: iso(-28) } },
+      { id: 'ath-ben', firstName: 'Ben', lastName: 'Kowalski', email: 'ben.kowalski@proton.me', status: 'active', invitedDaysAgo: 22, joinedDaysAgo: 21, assignment: { programId: prg, versionId: v2, startDate: iso(-14) } },
+      { id: 'ath-chloe', firstName: 'Chloe', lastName: 'Tan', email: 'chloe.tan@fastmail.com', status: 'active', invitedDaysAgo: 8, joinedDaysAgo: 6, assignment: null },
+      { id: 'ath-dan', firstName: 'Dan', lastName: "O'Connor", email: 'dan.oconnor@gmail.com', status: 'invited', invitedDaysAgo: 3, assignment: null },
+      { id: 'ath-erin', firstName: 'Erin', lastName: 'Patel', email: 'erin.patel@outlook.com', status: 'removed', invitedDaysAgo: 60, joinedDaysAgo: 58, assignment: null },
+    ],
+    programs: [
+      {
+        id: prg,
+        name: '12-week Snatch Test Prep',
+        description: 'Builds to the 100-rep / 5-minute snatch test with a 24kg (men) or 16kg (women). Cadence-led EMOMs, grip resilience, weekly test simulation.',
+        versions: [
+          { id: v1, number: 1, status: 'archived', createdAt: iso(-120), publishedAt: iso(-118), changelog: 'Original block — too much volume in week 3', weeks: snatchWeeks(2) },
+          { id: v2, number: 2, status: 'published', createdAt: iso(-60), publishedAt: iso(-45), changelog: 'Reduced week 3 volume, added carries for grip', weeks: snatchWeeks(4) },
+          { id: v3, number: 3, status: 'draft', createdAt: iso(-2), changelog: 'Two extra EMOM minutes per week; tighter cadence targets', weeks: snatchWeeks(4, true) },
+        ],
+      },
+      {
+        id: 'prg-swing',
+        name: 'Beginner Swing Foundations',
+        description: 'Four weeks from deadlift to a confident two-hand swing. For new lifters and returning athletes.',
+        versions: [{ id: 'ver-swing-1', number: 1, status: 'draft', createdAt: iso(-5), changelog: 'First draft', weeks: swingWeeks() }],
+      },
+    ],
+    feedback: [
+      fb('ath-aoife', 1, 1, 'Easy', 'Felt smooth. 16kg moving well, could have done more EMOM rounds.', 26),
+      fb('ath-aoife', 1, 2, 'Moderate', 'Cadence at 16 rpm was fine until minute 7, then forearm pump.', 24),
+      fb('ath-aoife', 2, 1, 'Moderate', 'Lockouts solid. Left hand slightly slower on the drop.', 19),
+      fb('ath-aoife', 2, 3, 'Hard', 'Test sim: 84 reps in 5:00. Gassed after minute 3.', 15),
+      fb('ath-aoife', 3, 1, 'Moderate', 'Better breathing pattern — exhaling on the float.', 12),
+      fb('ath-aoife', 3, 2, 'Hard', 'Grip fatigue from minute 9. Right-hand callus hotspot at 16kg 18 rpm cadence — taped for the last 3 rounds. Should I shave the callus?', 10),
+      fb('ath-aoife', 4, 1, 'Moderate', 'Callus filed down, no hotspot today. Kept 18 rpm.', 5),
+      fb('ath-ben', 1, 1, 'Easy', 'Swings at 24kg felt light. Snatch EMOM clean.', 12),
+      fb('ath-ben', 1, 3, 'Moderate', 'Test sim 92 reps. Lost a few seconds on hand switches.', 9),
+      fb('ath-ben', 2, 1, 'Moderate', 'Crisp lockouts at 24kg, no elbow bend. Lats felt it the next morning.', 5),
+      fb('ath-ben', 2, 2, 'Easy', 'Cadence day felt great. 17 rpm comfortable, could push to 18.', 3),
+    ],
+  };
+}
+
+export function seedFresh(): WorkspaceData {
+  return {
+    coach: { name: 'New Coach', email: 'you@yourbusiness.com', business: '', location: '', bio: '', certification: '', timezone: 'Europe/Dublin' },
+    trialDaysLeft: 9,
+    athletes: [],
+    programs: [],
+    feedback: [],
+  };
+}

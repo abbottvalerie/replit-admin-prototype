@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Rivera Kettlebell Coaching"
+description = "A clickable front-end-only prototype for kettlebell coaches featuring athlete roster management, versioned training programs with a week/session/block/exercise editor, athlete session feedback, billing overview, coach onboarding welcome, athlete invite acceptance, and a toggle to preview every screen as a brand-new coach."
+version = "1.0.0"
+id = "artifacts/kettlebell-coach"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25389
+
+[services.development]
+run = "pnpm --filter @workspace/kettlebell-coach run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kettlebell-coach", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/kettlebell-coach/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25389"
+BASE_PATH = "/"
