@@ -31,28 +31,37 @@ export const MODALITIES = [
 ] as const;
 export type Modality = (typeof MODALITIES)[number]['value'];
 
+/**
+ * Days as the platform stores them (program_sessions.day_of_week): 0–6 with
+ * Sunday = 0, and null for an unscheduled session. Listed Monday-first for
+ * coaches. Careful: Sunday is 0, so check `!= null`, never truthiness.
+ */
 export const DAYS_OF_WEEK = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-  'Unscheduled',
+  { value: 1, label: 'Monday' },
+  { value: 2, label: 'Tuesday' },
+  { value: 3, label: 'Wednesday' },
+  { value: 4, label: 'Thursday' },
+  { value: 5, label: 'Friday' },
+  { value: 6, label: 'Saturday' },
+  { value: 0, label: 'Sunday' },
 ] as const;
-export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number]['value'];
+export const dayLabel = (d: DayOfWeek | null | undefined) =>
+  d == null ? null : (DAYS_OF_WEEK.find((x) => x.value === d)?.label ?? null);
 
-export const BLOCK_TYPES = [
-  { value: 'warmup', label: 'Warm-up' },
-  { value: 'main', label: 'Main' },
-  { value: 'accessory', label: 'Accessory' },
-  { value: 'conditioning', label: 'Conditioning' },
-  { value: 'strength', label: 'Strength' },
-  { value: 'mobility', label: 'Mobility' },
-] as const;
-export type BlockType = (typeof BLOCK_TYPES)[number]['value'];
+/**
+ * Block types as the platform stores them (program_blocks.block_type): the
+ * label itself. A block with no type ("Custom") is null.
+ */
+export const BLOCK_TYPES = ['Warm-up', 'Main', 'Accessory', 'Conditioning', 'Strength', 'Mobility'] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
 
+/**
+ * Starting values for new exercises in a block (quick entry and "+ Exercise").
+ * Saved with the block, so they carry into published versions and duplicates
+ * (kept by Val, 2026-12-21). The platform doesn't store these yet: building it
+ * needs a `defaults` column on program_blocks (simplify slice 42).
+ */
 export interface BlockDefaults {
   modality?: Modality | null;
   exerciseType?: ExerciseType | null;
@@ -128,7 +137,7 @@ export interface Block {
 export interface Session {
   id: string;
   title: string;
-  dayOfWeek?: DayOfWeek;
+  dayOfWeek?: DayOfWeek | null;
   objective?: string;
   instructions?: string;
   blocks: Block[];

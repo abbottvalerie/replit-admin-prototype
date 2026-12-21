@@ -42,8 +42,16 @@ export function QuickEntryPanel({ blockTitle, defaults, onAdd, onClose }: QuickE
   const commit = () => {
     if (valid.length === 0) return;
     onAdd(valid.map((p) => p.exercise));
-    setText('');
-    onClose();
+    // Lines that couldn't be read stay in the box (and the panel stays open)
+    // so the coach can fix them; nothing typed is lost.
+    const unread = parsed.filter((p) => p.warning).map((p) => p.raw);
+    if (unread.length) {
+      setText(unread.join('\n'));
+      textareaRef.current?.focus();
+    } else {
+      setText('');
+      onClose();
+    }
   };
 
   const insertHint = (token: string) => {
