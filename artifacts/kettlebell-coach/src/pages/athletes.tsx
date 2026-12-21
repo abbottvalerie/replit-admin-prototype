@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
-import { Send, RotateCw, Trash2, Eye, MessageSquareText, UserPlus, Undo2 } from 'lucide-react';
+import { Send, RotateCw, Trash2, Eye, MessageSquareText, UserPlus, Undo2, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useStore, fullName } from '@/lib/store';
+import { ATHLETE_STATUS_LABEL } from '@/lib/types';
 import type { Athlete } from '@/lib/types';
 import { PageHeader, Panel, Avatar, AthletePill, VersionPill, EmptyState, daysAgoLabel, fmtDate } from '@/components/kit';
 import { PLAN, money, seatHolders } from '@/lib/plan';
@@ -25,16 +26,17 @@ const INCLUDED = PLAN.includedAthletes;
 const EXTRA = money(PLAN.extraAthleteMonthly);
 
 export default function AthletesPage() {
-  const { data, inviteAthlete, resendInvite, removeAthlete, restoreAthlete } = useStore();
+  const { data, inviteAthlete, resendInvite, removeAthlete, restoreAthlete, activateSeat } = useStore();
   const { toast } = useToast();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '' });
   const [err, setErr] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'all' | 'active' | 'invited' | 'removed'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'pending' | 'invited' | 'removed'>('all');
   const [confirm, setConfirm] = useState<Athlete | null>(null);
 
   // Accepted athletes use a seat; pending invites don't until they accept.
   const counted = seatHolders(data.athletes);
   const pending = data.athletes.filter((a) => a.status === 'invited');
+  const activating = data.athletes.filter((a) => a.status === 'pending');
   const used = counted.length;
   const rows = data.athletes.filter((a) => (filter === 'all' ? a.status !== 'removed' : a.status === filter));
 
@@ -82,6 +84,7 @@ export default function AthletesPage() {
               </div>
               <div className="flex gap-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 <span>{data.athletes.filter((a) => a.status === 'active').length} active</span>
+                <span>{activating.length} pending</span>
                 <span>{data.athletes.filter((a) => a.status === 'invited').length} invited</span>
                 <span>{data.athletes.filter((a) => a.status === 'removed').length} removed</span>
               </div>
@@ -99,6 +102,11 @@ export default function AthletesPage() {
                 {pending.length} pending invite{pending.length === 1 ? '' : 's'}: no seat used until they accept.
               </p>
             )}
+            {activating.length > 0 && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {activating.length} pending activation: they move onto your seat at their own renewal date.
+              </p>
+            )}
             {used > INCLUDED && <p className="mt-2 text-xs text-destructive">{used - INCLUDED} extra athlete(s) at {EXTRA}/athlete/month after trial.</p>}
           </div>
 
@@ -111,9 +119,9 @@ export default function AthletesPage() {
           ) : (
             <Panel dense>
               <div className="flex gap-1 border-b border-border px-2 py-1.5">
-                {(['all', 'active', 'invited', 'removed'] as const).map((f) => (
+                {(['all', 'active', 'pending', 'invited', 'removed'] as const).map((f) => (
                   <button key={f} data-testid={`filter-${f}`} onClick={() => setFilter(f)} className={cn('rounded px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors', filter === f ? 'bg-selected text-selected-foreground font-semibold' : 'text-muted-foreground hover:bg-muted')}>
-                    {f}
+                    {f === 'all' ? 'All' : ATHLETE_STATUS_LABEL[f]}
                   </button>
                 ))}
               </div>
@@ -126,7 +134,7 @@ export default function AthletesPage() {
                     return (
                       <li key={a.id} className={cn('flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center rise', a.status === 'removed' && 'opacity-60')} data-testid={`row-athlete-${a.id}`}>
                         <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <Avatar first={a.firstName} last={a.lastName} muted={a.status !== 'active'} />
+                          <Avatar first={a.firstName} last={a.lastName} muted={a.status !== 'active' && a.status !== 'pending'} />
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="font-semibold">{fullName(a)}</span>
@@ -135,6 +143,7 @@ export default function AthletesPage() {
                             <div className="truncate text-xs text-muted-foreground">
                               {a.email}
                               {a.status === 'invited' && <> · {a.resent ? 'resent' : 'sent'} {daysAgoLabel(a.invitedDaysAgo)}</>}
+                              {a.status === 'pending' && a.seatActivationAt && <> · own Pro until {fmtDate(a.seatActivationAt)}, then your seat</>}
                             </div>
                           </div>
                         </div>
@@ -147,11 +156,16 @@ export default function AthletesPage() {
                               </span>
                             </Link>
                           ) : (
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{a.status === 'active' ? 'No program' : '—'}</span>
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{a.status === 'active' || a.status === 'pending' ? 'No program' : '—'}</span>
                           )}
                         </div>
                         <div className="flex gap-1">
-                          {a.status === 'active' && (
+                          {a.status === 'pending' && (
+                            <Button size="sm" variant="ghost" title="Prototype only: pretend their renewal date has passed" data-testid={`button-activate-${a.id}`} onClick={() => { activateSeat(a.id); toast({ title: `${a.firstName} is now on your seat`, description: 'Their own Athlete Pro ended at renewal.' }); }}>
+                              <Timer className="mr-1 h-3.5 w-3.5" /> Activate now
+                            </Button>
+                          )}
+                          {(a.status === 'active' || a.status === 'pending') && (
                             <Button asChild size="sm" variant="ghost" data-testid={`link-feedback-${a.id}`}>
                               <Link href={`/athletes/${a.id}/feedback`}><MessageSquareText className="mr-1 h-3.5 w-3.5" /> Feedback</Link>
                             </Button>
@@ -217,7 +231,12 @@ export default function AthletesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display text-2xl uppercase">Remove {confirm?.firstName}?</AlertDialogTitle>
             <AlertDialogDescription>
-              {confirm?.status === 'invited' ? 'The pending invite will stop working.' : 'They lose access to their program and their seat frees up.'} Past feedback stays in your logs.
+              {confirm?.status === 'invited'
+                ? 'The invite will stop working.'
+                : confirm?.status === 'pending'
+                  ? `They lose their program. Their own Athlete Pro was already set to end on ${confirm.seatActivationAt ? fmtDate(confirm.seatActivationAt) : 'their renewal date'}: they keep it until then, but it won't renew unless they turn renewal back on.`
+                  : 'They lose access to their program and their seat frees up.'}{' '}
+              Past feedback stays in your logs.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
