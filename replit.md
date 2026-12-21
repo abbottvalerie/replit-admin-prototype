@@ -54,12 +54,12 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 	- Accepted athletes, whether active or pending, can be given programs.
 	- The invite preview's prototype switch shows the three accept outcomes. With no subscription they're active at once; with their own Pro they're pending; with billing the platform can't verify, accepting is refused.
 	- "Activate now" on a pending row is prototype-only: it simulates the renewal date passing.
-- **Coach profile:** the business name (the coaching organisation's name) and **any number of certifications**, both shown on invites.
+- **Coach profile:** the business name (the coaching organisation's name) and **any number of certifications**, both shown on invites. **No bio, location or timezone** (dropped by Val).
+- **Removing a Pending-activation athlete:** their own Athlete Pro stays set not to renew, and **the athlete is notified** so they can choose to turn renewal back on. It isn't resumed automatically: they may not want to keep paying if their coach also leaves the platform.
 
 ## Concepts still being decided (don't build further on them without asking)
 
-- Coach profile fields: bio, location and timezone. The real platform doesn't store these yet.
-- What happens to a Pending-activation athlete's own Athlete Pro if the coach removes them. Today the platform leaves it set not to renew, and the remove dialog says so honestly. Should the platform turn renewal back on? This is a billing decision.
+- Nothing open right now. Add new concepts here before building on them.
 
 ## User preferences
 

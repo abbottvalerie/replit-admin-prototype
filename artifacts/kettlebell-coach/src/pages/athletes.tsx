@@ -234,7 +234,7 @@ export default function AthletesPage() {
               {confirm?.status === 'invited'
                 ? 'The invite will stop working.'
                 : confirm?.status === 'pending'
-                  ? `They lose their program. Their own Athlete Pro was already set to end on ${confirm.seatActivationAt ? fmtDate(confirm.seatActivationAt) : 'their renewal date'}: they keep it until then, but it won't renew unless they turn renewal back on.`
+                  ? `They lose their program. Their own Athlete Pro was already set to end on ${confirm.seatActivationAt ? fmtDate(confirm.seatActivationAt) : 'their renewal date'}: they keep it until then. We'll let them know it won't renew, so they can choose to turn renewal back on.`
                   : 'They lose access to their program and their seat frees up.'}{' '}
               Past feedback stays in your logs.
             </AlertDialogDescription>

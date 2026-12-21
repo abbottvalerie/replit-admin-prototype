@@ -206,11 +206,8 @@ export interface Coach {
   name: string;
   email: string;
   business: string;
-  location: string;
-  bio: string;
   /** Any number, e.g. "StrongFirst SFG II". Shown on invites. */
   certifications: string[];
-  timezone: string;
 }
 export interface WorkspaceData {
   coach: Coach;

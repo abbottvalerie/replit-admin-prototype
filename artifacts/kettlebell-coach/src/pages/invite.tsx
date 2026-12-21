@@ -87,7 +87,7 @@ export default function InvitePage() {
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#01262C]"><BellMark className="h-7 w-7" variant="light" /></span>
           <div className="min-w-0">
             <div className="font-display text-xl font-semibold uppercase">{business}</div>
-            <div className="text-sm text-muted-foreground">Coached by {data.coach.name}{data.coach.location && ` · ${data.coach.location}`}</div>
+            <div className="text-sm text-muted-foreground">Coached by {data.coach.name}</div>
             {data.coach.certifications.length > 0 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {data.coach.certifications.map((c) => (

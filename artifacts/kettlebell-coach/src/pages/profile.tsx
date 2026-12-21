@@ -2,7 +2,6 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useStore } from '@/lib/store';
@@ -60,18 +59,12 @@ export default function ProfilePage() {
           <Panel title="Business">
             <div className="grid gap-4 sm:grid-cols-2">
               {field('business', 'Business name', 'Rivera Kettlebell Coaching')}
-              {field('location', 'Location', 'Galway, Ireland')}
-              <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="bio" className="text-xs">Bio</Label>
-                <Textarea id="bio" rows={3} value={form.bio} onChange={set('bio')} placeholder="What you coach and who for." data-testid="input-bio" />
-              </div>
             </div>
           </Panel>
           <Panel title="Coach">
             <div className="grid gap-4 sm:grid-cols-2">
               {field('name', 'Full name', 'Sam Rivera')}
               {field('email', 'Email', 'sam@riverakettlebell.com')}
-              {field('timezone', 'Timezone', 'Europe/Dublin')}
               <div className="space-y-1.5 sm:col-span-2" data-testid="field-certifications">
                 <Label htmlFor="cert" className="text-xs">Certifications</Label>
                 {form.certifications.length > 0 && (
@@ -107,7 +100,7 @@ export default function ProfilePage() {
             <div className="p-5">
               <span className="flex h-11 w-11 items-center justify-center rounded-md bg-[#01262C]"><BellMark className="h-6 w-6" variant="light" /></span>
               <div className="mt-3 font-display text-2xl font-bold uppercase leading-tight">{form.business || 'Your business name'}</div>
-              <div className="text-sm text-muted-foreground">Coached by {form.name || '—'}{form.location && ` · ${form.location}`}</div>
+              <div className="text-sm text-muted-foreground">Coached by {form.name || '—'}</div>
               {form.certifications.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1">
                   {form.certifications.map((c) => (
@@ -115,7 +108,6 @@ export default function ProfilePage() {
                   ))}
                 </div>
               )}
-              <p className="mt-3 text-sm">{form.bio || <span className="text-muted-foreground italic">No bio yet.</span>}</p>
             </div>
           </div>
         </div>

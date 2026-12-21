@@ -222,10 +222,7 @@ export function seedPopulated(): WorkspaceData {
       name: 'Sam Rivera',
       email: 'sam@riverakettlebell.com',
       business: 'Rivera Kettlebell Coaching',
-      location: 'Galway, Ireland',
-      bio: 'Snatch test prep, swing fundamentals and honest strength work. Every rep logged, every athlete seen.',
       certifications: ['StrongFirst SFG II', 'Kettlebell Sport Coach (IKSFA)'],
-      timezone: 'Europe/Dublin',
     },
     trialDaysLeft: 9,
     athletes: [
@@ -272,7 +269,7 @@ export function seedPopulated(): WorkspaceData {
 
 export function seedFresh(): WorkspaceData {
   return {
-    coach: { name: 'New Coach', email: 'you@yourbusiness.com', business: '', location: '', bio: '', certifications: [], timezone: 'Europe/Dublin' },
+    coach: { name: 'New Coach', email: 'you@yourbusiness.com', business: '', certifications: [] },
     trialDaysLeft: 9,
     athletes: [],
     programs: [],
