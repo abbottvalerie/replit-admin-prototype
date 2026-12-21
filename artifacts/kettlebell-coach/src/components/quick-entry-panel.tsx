@@ -76,24 +76,24 @@ export function QuickEntryPanel({ blockTitle, defaults, onAdd, onClose }: QuickE
 
   return (
     <div
-      className="border-t border-b border-[#04A7C2]/35 bg-selected/45 dark:bg-[#0B3E47]/35 px-3 py-3"
+      className="border-y-2 border-[#04A7C2]/70 bg-[#E6F4F7] dark:bg-[#0B2A32] px-3.5 py-3.5"
       data-testid="panel-quick-entry"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Zap className="h-3.5 w-3.5 text-teal-icon" />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-ink">
+          <Zap className="h-4 w-4 text-teal-icon" />
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-teal-ink">
             Quick entry · {blockTitle || 'Block'}
           </span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded p-1 text-foreground/70 hover:bg-card hover:text-foreground"
           title="Close quick entry (Esc)"
           data-testid="button-close-quick-entry"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
@@ -113,34 +113,34 @@ export function QuickEntryPanel({ blockTitle, defaults, onAdd, onClose }: QuickE
         }}
         placeholder={SAMPLE_PLACEHOLDER}
         data-testid="textarea-quick-entry"
-        className="w-full rounded-md border border-input bg-card px-3 py-2 font-mono text-xs leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-[#04A7C2] focus:ring-1 focus:ring-[#04A7C2]/40"
+        className="w-full rounded-md border-2 border-foreground/20 dark:border-[#264E57] bg-card px-3 py-2.5 font-mono text-[13px] font-medium leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/55 focus:border-[#04A7C2] focus:ring-2 focus:ring-[#04A7C2]/25"
       />
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Tokens:</span>
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-foreground/70">Tokens:</span>
         {HINTS.map((h) => (
           <button
             key={h}
             type="button"
             onClick={() => insertHint(h)}
-            className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-[#04A7C2] hover:text-teal-ink"
+            className="rounded border border-foreground/20 dark:border-[#2A5863] bg-card px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground/85 transition-colors hover:border-[#04A7C2] hover:text-teal-ink"
           >
             {h}
           </button>
         ))}
         {defaultBadges.length > 0 && (
-          <span className="ml-auto font-mono text-[10px] text-teal-ink">
+          <span className="ml-auto font-mono text-[11px] font-semibold text-teal-ink">
             Defaults applied: {defaultBadges.join(' · ')}
           </span>
         )}
       </div>
 
       {parsed.length > 0 && (
-        <div className="mt-3 overflow-hidden rounded-md border border-border bg-card" data-testid="quick-entry-preview">
-          <div className="border-b border-border bg-muted/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="mt-3 overflow-hidden rounded-md border-2 border-foreground/15 dark:border-[#234852] bg-card" data-testid="quick-entry-preview">
+          <div className="border-b border-foreground/15 dark:border-[#234852] bg-muted/70 dark:bg-[#0D2126] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/80">
             Live preview · {valid.length} of {parsed.length} ready
           </div>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-foreground/10 dark:divide-[#1A3840]">
             {parsed.map((p, idx) => {
               const ex = p.exercise;
               const defaultTags = [
@@ -154,25 +154,25 @@ export function QuickEntryPanel({ blockTitle, defaults, onAdd, onClose }: QuickE
                 <li
                   key={idx}
                   className={cn(
-                    'flex flex-col gap-1 px-2.5 py-1.5 text-xs sm:flex-row sm:items-center sm:gap-3',
-                    p.warning && 'bg-[#F5A524]/10',
+                    'flex flex-col gap-1 px-3 py-2 text-[13px] sm:flex-row sm:items-center sm:gap-3',
+                    p.warning && 'bg-[#F5A524]/15',
                   )}
                   data-testid={`quick-entry-preview-row-${idx}`}
                 >
-                  <span className="font-mono text-[10px] text-muted-foreground w-4 shrink-0">{idx + 1}.</span>
+                  <span className="font-mono text-xs font-bold text-foreground/55 w-5 shrink-0">{idx + 1}.</span>
                   {p.warning ? (
-                    <span className="flex items-center gap-1.5 text-[#9A5B00] dark:text-[#F5A524]">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span className="flex items-center gap-1.5 font-medium text-[#8A5000] dark:text-[#F5A524]">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
                       <span>{p.warning}</span>
                     </span>
                   ) : (
                     <>
-                      <span className="font-semibold text-foreground sm:min-w-[150px]">{ex.name}</span>
-                      <span className="font-mono text-[11px] text-muted-foreground flex-1">
+                      <span className="font-bold text-foreground sm:min-w-[160px]">{ex.name}</span>
+                      <span className="font-mono text-xs font-semibold text-foreground/80 flex-1">
                         {summarizePrescription(ex)}
                       </span>
                       {defaultTags.length > 0 && (
-                        <span className="font-mono text-[10px] text-teal-ink">
+                        <span className="font-mono text-[11px] font-semibold text-teal-ink">
                           {defaultTags.join(' · ')}
                         </span>
                       )}
@@ -186,12 +186,12 @@ export function QuickEntryPanel({ blockTitle, defaults, onAdd, onClose }: QuickE
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[10px] text-muted-foreground">
-          <CornerDownLeft className="mr-1 inline h-3 w-3" />
+        <span className="font-mono text-[11px] font-medium text-foreground/70">
+          <CornerDownLeft className="mr-1 inline h-3.5 w-3.5" />
           Cmd/Ctrl + Enter to add · Esc to close
         </span>
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="ghost" onClick={onClose}>
+          <Button type="button" size="sm" variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button

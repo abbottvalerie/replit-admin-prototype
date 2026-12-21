@@ -42,7 +42,7 @@ import { QuickEntryPanel } from '@/components/quick-entry-panel';
 
 const blankExercise = (defaults?: BlockDefaults): Exercise => ({ id: uid('ex'), ...emptyExercise(defaults) });
 // grip · exercise · sets · reps · weight · time · rpm · rpe · rest · notes · details · delete
-const COLS = 'grid-cols-[18px_minmax(170px,1.4fr)_44px_56px_64px_52px_44px_40px_64px_minmax(150px,1.6fr)_28px_28px]';
+const COLS = 'grid-cols-[18px_minmax(180px,1.45fr)_48px_60px_68px_56px_48px_44px_68px_minmax(160px,1.6fr)_30px_30px]';
 
 /** Type, modality and Required as one short line under the exercise name. */
 function exerciseTags(e: Exercise) {
@@ -62,7 +62,7 @@ function blockAccent(t: BlockType | null) {
     case 'accessory':
       return 'bg-[#F5A524]';
     default:
-      return 'bg-muted-foreground/45';
+      return 'bg-foreground/45';
   }
 }
 
@@ -80,18 +80,54 @@ function blockDefaultsSummary(d?: BlockDefaults): string[] {
   ].filter(Boolean) as string[];
 }
 
-const selectClass =
-  'h-8 w-full rounded-sm border border-input bg-input-bg px-2 text-xs outline-none focus:border-[#04A7C2] disabled:cursor-default disabled:opacity-100';
+const fieldInputClass =
+  'h-9 w-full rounded-md border border-foreground/20 dark:border-[#264E57] bg-card px-2.5 text-[13px] font-medium text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-[#04A7C2] focus:ring-2 focus:ring-[#04A7C2]/25 disabled:cursor-default disabled:opacity-100';
 
-function Cell({ value, onChange, ro, placeholder, className, testId }: { value: string; onChange: (v: string) => void; ro: boolean; placeholder?: string; className?: string; testId?: string }) {
-  if (ro) return <div className={cn('truncate px-1.5 py-1 text-xs', !value && 'text-muted-foreground/50', className)} title={value}>{value || '—'}</div>;
+function Cell({
+  value,
+  onChange,
+  ro,
+  placeholder,
+  className,
+  testId,
+  showPlaceholderAlways,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  ro: boolean;
+  placeholder?: string;
+  className?: string;
+  testId?: string;
+  showPlaceholderAlways?: boolean;
+}) {
+  if (ro) {
+    return (
+      <div
+        className={cn(
+          'truncate px-2 py-1 text-[13px]',
+          value ? 'text-foreground' : 'text-muted-foreground/35',
+          className,
+        )}
+        title={value}
+      >
+        {value || '—'}
+      </div>
+    );
+  }
   return (
     <input
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       data-testid={testId}
-      className={cn('h-7 w-full rounded-sm border border-transparent bg-transparent px-1.5 text-xs outline-none transition-colors placeholder:text-muted-foreground/40 hover:border-border focus:border-[#04A7C2] focus:bg-card', className)}
+      className={cn(
+        'h-8 w-full rounded border border-transparent bg-transparent px-2 text-[13px] text-foreground outline-none transition-colors',
+        showPlaceholderAlways
+          ? 'placeholder:text-muted-foreground/55'
+          : 'placeholder:text-transparent hover:placeholder:text-muted-foreground/45 focus:placeholder:text-muted-foreground/55',
+        'hover:border-foreground/20 dark:hover:border-[#2A5863] hover:bg-card/80 focus:border-[#04A7C2] focus:bg-card focus:ring-2 focus:ring-[#04A7C2]/25',
+        className,
+      )}
     />
   );
 }
@@ -166,93 +202,102 @@ export default function WeekEditorPage() {
   return (
     <div className="-mx-4 md:-mx-8">
       <div className="px-4 md:px-8">
-        <Link href={`/programs/${program.id}`} className="mb-3 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground" data-testid="link-back-program">
-          <ArrowLeft className="h-3 w-3" /> {program.name}
+        <Link href={`/programs/${program.id}`} className="mb-3 inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground" data-testid="link-back-program">
+          <ArrowLeft className="h-3.5 w-3.5" /> {program.name}
         </Link>
-        <div className="mb-4 flex flex-wrap items-end gap-3 border-b border-border pb-3">
+        <div className="mb-5 flex flex-wrap items-end gap-3 border-b-2 border-foreground/15 dark:border-[#1E3B41] pb-3.5">
           <h1 className="font-display text-4xl font-bold uppercase leading-none md:text-5xl">Week {week?.number ?? '—'}</h1>
-          {week?.title && <span className="font-display text-2xl font-medium uppercase leading-none text-muted-foreground">— {week.title}</span>}
+          {week?.title && <span className="font-display text-2xl font-semibold uppercase leading-none text-foreground/70">— {week.title}</span>}
           <VersionPill status={version.status} number={version.number} />
-          <span className="font-mono text-[11px] text-muted-foreground">{week ? `${week.sessions.length} sessions · ${week.sessions.reduce((n, s) => n + s.blocks.reduce((m, b) => m + b.exercises.length, 0), 0)} exercises` : ''}</span>
+          <span className="font-mono text-xs font-medium text-foreground/65">{week ? `${week.sessions.length} sessions · ${week.sessions.reduce((n, s) => n + s.blocks.reduce((m, b) => m + b.exercises.length, 0), 0)} exercises` : ''}</span>
         </div>
         {ro && (
-          <div className="mb-4 flex flex-col gap-3 rounded-lg border border-sidebar-border bg-[#01262C] dark:bg-[#0F181A] px-4 py-3 text-white sm:flex-row sm:items-center rise" data-testid="banner-readonly">
+          <div className="mb-5 flex flex-col gap-3 rounded-lg border-2 border-[#04A7C2]/40 bg-[#01262C] dark:bg-[#0B242A] px-4 py-3.5 text-white sm:flex-row sm:items-center rise" data-testid="banner-readonly">
             <Lock className="h-4 w-4 text-[#5CE6D8] shrink-0" />
-            <p className="flex-1 text-sm text-white/85">v{version.number} is <b className="text-white">{version.status}</b> and read-only — athletes may be training from it. Changes go in a new draft.</p>
+            <p className="flex-1 text-sm text-white/90">v{version.number} is <b className="text-white">{version.status}</b> and read-only — athletes may be training from it. Changes go in a new draft.</p>
             <Button size="sm" onClick={dup} data-testid="button-duplicate-to-draft"><Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate into new draft</Button>
           </div>
         )}
       </div>
 
-      <div className="grid gap-4 px-4 md:grid-cols-[160px_minmax(0,1fr)] md:px-8">
-        <nav className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
-          {version.weeks.map((w) => (
-            <div key={w.id} className="group relative shrink-0">
-              <Link
-                href={`${base}/${w.id}`}
-                data-testid={`link-week-tab-${w.number}`}
-                className={cn(
-                  'block rounded-md px-3 py-2 transition-colors',
-                  w.id === weekId ? 'bg-selected text-selected-foreground ring-1 ring-[#04A7C2]/30' : 'hover:bg-muted',
+      <div className="grid gap-5 px-4 md:grid-cols-[176px_minmax(0,1fr)] md:px-8">
+        <nav className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+          {version.weeks.map((w) => {
+            const active = w.id === weekId;
+            return (
+              <div key={w.id} className="group relative shrink-0">
+                <Link
+                  href={`${base}/${w.id}`}
+                  data-testid={`link-week-tab-${w.number}`}
+                  className={cn(
+                    'block rounded-md border px-3 py-2.5 transition-colors',
+                    active
+                      ? 'border-[#02515E] bg-[#02515E] text-white shadow-sm dark:border-[#04A7C2] dark:bg-[#0B3E47] dark:text-[#5CE6D8]'
+                      : 'border-foreground/15 dark:border-[#1E3B41] bg-card text-foreground hover:border-[#04A7C2]/60 hover:bg-muted/60',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider font-bold">
+                    <span className="flex items-center gap-1.5">
+                      Week {w.number}
+                      {w.notes && <span className={cn('h-2 w-2 rounded-full', active ? 'bg-[#5CE6D8]' : 'bg-[#04A7C2]')} title="Has week notes" />}
+                    </span>
+                    <span className={cn('font-semibold', active ? 'text-white/80 dark:text-[#5CE6D8]/80' : 'text-muted-foreground')}>{w.sessions.length}</span>
+                  </div>
+                  {w.title && (
+                    <div className={cn('mt-0.5 truncate text-xs font-medium max-w-[132px]', active ? 'text-white/90 dark:text-white/90' : 'text-foreground/70')}>
+                      {w.title}
+                    </div>
+                  )}
+                </Link>
+                {!ro && version.weeks.length > 1 && (
+                  <button onClick={() => deleteWeek(w.id)} data-testid={`button-delete-week-${w.number}`} title="Delete week" className="absolute -right-1.5 -top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow group-hover:flex">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
                 )}
-              >
-                <div className="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider font-semibold">
-                  <span className="flex items-center gap-1.5">
-                    Week {w.number}
-                    {w.notes && <span className="h-1.5 w-1.5 rounded-full bg-[#04A7C2]" title="Has week notes" />}
-                  </span>
-                  <span className="opacity-60 font-normal">{w.sessions.length}</span>
-                </div>
-                {w.title && <div className="mt-0.5 truncate text-[11px] opacity-75 max-w-[120px]">{w.title}</div>}
-              </Link>
-              {!ro && version.weeks.length > 1 && (
-                <button onClick={() => deleteWeek(w.id)} data-testid={`button-delete-week-${w.number}`} title="Delete week" className="absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground group-hover:flex">
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
           {!ro && (
-            <button onClick={addWeek} data-testid="button-add-week" className="flex shrink-0 items-center gap-1.5 rounded-md border border-dashed border-foreground/30 px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted-foreground hover:border-foreground hover:text-foreground">
+            <button onClick={addWeek} data-testid="button-add-week" className="flex shrink-0 items-center justify-center gap-1.5 rounded-md border-2 border-dashed border-foreground/25 dark:border-[#254B54] px-3 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-foreground/75 hover:border-[#04A7C2] hover:text-teal-ink">
               <Plus className="h-3.5 w-3.5" /> Add week
             </button>
           )}
         </nav>
 
-        <div className="min-w-0 space-y-5 pb-16">
+        <div className="min-w-0 space-y-6 pb-16">
           {/* Week title & notes */}
           {week && (
             ro ? (
               hasWeekMeta && (
-                <div className="rounded-lg border border-card-border border-l-4 border-l-[#04A7C2] bg-card px-4 py-3 card-soft" data-testid="card-week-notes">
-                  <div className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-teal-ink">
+                <div className="rounded-lg border-2 border-foreground/15 dark:border-[#1E3B41] border-l-4 border-l-[#04A7C2] bg-card px-4 py-3.5 card-soft" data-testid="card-week-notes">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-teal-ink">
                     <StickyNote className="h-3.5 w-3.5" />
                     Week {week.number} notes{week.title ? ` · ${week.title}` : ''}
                   </div>
-                  {week.notes && <p className="mt-1 text-sm text-foreground">{week.notes}</p>}
+                  {week.notes && <p className="mt-1.5 text-sm font-medium text-foreground">{week.notes}</p>}
                 </div>
               )
             ) : hasWeekMeta || editingWeekNotes ? (
-              <div className="rounded-lg border border-card-border border-l-4 border-l-[#04A7C2] bg-card px-4 py-3 card-soft" data-testid="card-week-notes">
-                <div className="grid gap-2 sm:grid-cols-[200px_minmax(0,1fr)]">
+              <div className="rounded-lg border-2 border-foreground/15 dark:border-[#1E3B41] border-l-4 border-l-[#04A7C2] bg-card px-4 py-3.5 card-soft" data-testid="card-week-notes">
+                <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
                   <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">Week title (optional)</label>
+                    <label className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/75 mb-1">Week title (optional)</label>
                     <input
                       value={week.title ?? ''}
                       placeholder="e.g. Deload week"
                       onChange={(e) => updWeek((w) => ({ ...w, title: e.target.value }))}
                       data-testid="input-week-title"
-                      className="h-8 w-full rounded-sm border border-input bg-input-bg px-2 text-xs font-medium outline-none focus:border-[#04A7C2]"
+                      className={fieldInputClass}
                     />
                   </div>
                   <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">Week notes (optional)</label>
+                    <label className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/75 mb-1">Week notes (optional)</label>
                     <input
                       value={week.notes ?? ''}
                       placeholder="e.g. Deload week: keep RPE under 7"
                       onChange={(e) => updWeek((w) => ({ ...w, notes: e.target.value }))}
                       data-testid="input-week-notes"
-                      className="h-8 w-full rounded-sm border border-input bg-input-bg px-2 text-xs outline-none focus:border-[#04A7C2]"
+                      className={fieldInputClass}
                     />
                   </div>
                 </div>
@@ -262,7 +307,7 @@ export default function WeekEditorPage() {
                 type="button"
                 onClick={() => setEditingWeekNotes(true)}
                 data-testid="button-add-week-notes"
-                className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:border-[#04A7C2] hover:text-teal-ink transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md border-2 border-dashed border-foreground/25 dark:border-[#254B54] bg-card px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-foreground/75 hover:border-[#04A7C2] hover:text-teal-ink transition-colors"
               >
                 <StickyNote className="h-3.5 w-3.5" /> Add week title & notes
               </button>
@@ -282,14 +327,20 @@ export default function WeekEditorPage() {
               const instrOpen = openSessionInstr.has(s.id);
               const hasInstr = Boolean(s.instructions?.trim());
               return (
-                <section key={s.id} className="overflow-hidden rounded-lg border border-card-border bg-card card-soft rise" data-testid={`card-session-${s.id}`}>
-                  {/* Session header: day + title + objective at a glance; instructions tucked away */}
-                  <header className="border-b border-border bg-muted/35 px-3 py-2.5 sm:px-4">
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                      <span className="font-display text-2xl sm:text-3xl font-bold leading-none text-foreground/30">{String(si + 1).padStart(2, '0')}</span>
+                <section
+                  key={s.id}
+                  className="overflow-hidden rounded-lg border-2 border-foreground/20 dark:border-[#234852] bg-card shadow-sm rise"
+                  data-testid={`card-session-${s.id}`}
+                >
+                  {/* Heavy Fix8 gunmetal session header — clear visual anchor in both light & dark mode */}
+                  <header className="border-b-2 border-[#04A7C2]/40 bg-[#01262C] dark:bg-[#082228] px-3.5 py-3 text-white sm:px-4">
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                      <span className="font-display text-2xl sm:text-3xl font-bold leading-none text-[#5CE6D8]">
+                        {String(si + 1).padStart(2, '0')}
+                      </span>
                       {ro ? (
                         s.dayOfWeek && (
-                          <span className="rounded bg-selected px-2 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-selected-foreground" data-testid={`badge-day-${s.id}`}>
+                          <span className="rounded border border-[#5CE6D8]/40 bg-[#0B3E47] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5CE6D8]" data-testid={`badge-day-${s.id}`}>
                             {s.dayOfWeek}
                           </span>
                         )
@@ -299,25 +350,25 @@ export default function WeekEditorPage() {
                           value={s.dayOfWeek ?? 'Unscheduled'}
                           onChange={(e) => updSession(s.id, (x) => ({ ...x, dayOfWeek: e.target.value as DayOfWeek }))}
                           data-testid={`select-day-${s.id}`}
-                          className="h-7 rounded border border-border bg-card px-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-teal-ink outline-none focus:border-[#04A7C2]"
+                          className="h-8 rounded border border-[#5CE6D8]/45 bg-[#0B3E47] px-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5CE6D8] outline-none focus:border-[#5CE6D8] focus:ring-2 focus:ring-[#5CE6D8]/30"
                         >
                           {DAYS_OF_WEEK.map((d) => (
-                            <option key={d} value={d}>{d}</option>
+                            <option key={d} value={d} className="bg-[#01262C] text-white">{d}</option>
                           ))}
                         </select>
                       )}
                       {ro ? (
-                        <span className="font-display text-xl font-semibold uppercase">{s.title}</span>
+                        <span className="font-display text-2xl font-bold uppercase tracking-wide text-white">{s.title}</span>
                       ) : (
                         <input
                           value={s.title}
                           onChange={(e) => updSession(s.id, (x) => ({ ...x, title: e.target.value }))}
                           placeholder="Session title"
                           data-testid={`input-session-title-${s.id}`}
-                          className="min-w-[160px] flex-1 rounded-sm border border-transparent bg-transparent px-1 font-display text-xl font-semibold uppercase outline-none hover:border-border focus:border-[#04A7C2] focus:bg-card"
+                          className="min-w-[160px] flex-1 rounded border border-transparent bg-transparent px-1.5 py-0.5 font-display text-2xl font-bold uppercase tracking-wide text-white outline-none placeholder:text-white/40 hover:border-white/25 focus:border-[#5CE6D8] focus:bg-[#0B3E47]/70"
                         />
                       )}
-                      <div className="ml-auto flex items-center gap-1">
+                      <div className="ml-auto flex items-center gap-1.5">
                         {(!ro || hasInstr) && (
                           <button
                             type="button"
@@ -325,18 +376,26 @@ export default function WeekEditorPage() {
                             aria-expanded={instrOpen}
                             data-testid={`button-session-instructions-${s.id}`}
                             className={cn(
-                              'inline-flex items-center gap-1.5 rounded px-2 py-1 font-mono text-[10.5px] uppercase tracking-wider transition-colors',
-                              instrOpen ? 'bg-selected text-selected-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                              'inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors',
+                              instrOpen
+                                ? 'border-[#5CE6D8] bg-[#0B3E47] text-[#5CE6D8]'
+                                : 'border-white/25 bg-white/10 text-white hover:border-[#5CE6D8]/60 hover:bg-white/15',
                             )}
                           >
                             <FileText className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">Instructions</span>
-                            {hasInstr && <span className="h-1.5 w-1.5 rounded-full bg-[#04A7C2]" />}
+                            {hasInstr && <span className="h-2 w-2 rounded-full bg-[#5CE6D8]" />}
                           </button>
                         )}
                         {!ro && (
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => updWeek((w) => ({ ...w, sessions: w.sessions.filter((x) => x.id !== s.id) }))} data-testid={`button-delete-session-${s.id}`}>
-                            <Trash2 className="h-3.5 w-3.5" />
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-white/70 hover:bg-destructive/20 hover:text-red-300"
+                            onClick={() => updWeek((w) => ({ ...w, sessions: w.sessions.filter((x) => x.id !== s.id) }))}
+                            data-testid={`button-delete-session-${s.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         )}
                       </div>
@@ -344,16 +403,16 @@ export default function WeekEditorPage() {
 
                     {/* One-line session objective */}
                     {(s.objective || !ro) && (
-                      <div className="mt-1.5 sm:pl-9">
+                      <div className="mt-2 sm:pl-10">
                         {ro ? (
-                          <p className="text-xs text-muted-foreground" data-testid={`text-objective-${s.id}`}>{s.objective}</p>
+                          <p className="text-[13px] font-medium text-white/85" data-testid={`text-objective-${s.id}`}>{s.objective}</p>
                         ) : (
                           <input
                             value={s.objective ?? ''}
                             onChange={(e) => updSession(s.id, (x) => ({ ...x, objective: e.target.value }))}
                             placeholder="Add session objective (e.g. Build snatch volume at 16kg)…"
                             data-testid={`input-session-objective-${s.id}`}
-                            className="h-6 w-full rounded-sm border border-transparent bg-transparent px-1 text-xs text-muted-foreground outline-none placeholder:text-muted-foreground/45 hover:border-border focus:border-[#04A7C2] focus:bg-card focus:text-foreground"
+                            className="h-7 w-full rounded border border-transparent bg-transparent px-1.5 text-[13px] font-medium text-white/90 outline-none placeholder:text-white/45 hover:border-white/20 focus:border-[#5CE6D8] focus:bg-[#0B3E47]/70 focus:text-white"
                           />
                         )}
                       </div>
@@ -362,12 +421,12 @@ export default function WeekEditorPage() {
 
                   {/* Tucked-away session instructions */}
                   {instrOpen && (
-                    <div className="border-b border-border bg-muted/20 px-4 py-3" data-testid={`panel-session-instructions-${s.id}`}>
-                      <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    <div className="border-b-2 border-foreground/15 dark:border-[#1E3B41] bg-[#EDF5F7] dark:bg-[#0E282F] px-4 py-3" data-testid={`panel-session-instructions-${s.id}`}>
+                      <div className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-teal-ink">
                         Session instructions for athlete
                       </div>
                       {ro ? (
-                        <p className="text-xs leading-relaxed text-foreground whitespace-pre-wrap">{s.instructions}</p>
+                        <p className="text-[13px] font-medium leading-relaxed text-foreground whitespace-pre-wrap">{s.instructions}</p>
                       ) : (
                         <textarea
                           rows={2}
@@ -375,7 +434,7 @@ export default function WeekEditorPage() {
                           onChange={(e) => updSession(s.id, (x) => ({ ...x, instructions: e.target.value }))}
                           placeholder="Longer notes, warm-up cues, filming instructions or pacing guidance for the athlete…"
                           data-testid={`textarea-session-instructions-${s.id}`}
-                          className="w-full rounded-md border border-input bg-input-bg px-2.5 py-1.5 text-xs outline-none focus:border-[#04A7C2]"
+                          className="w-full rounded-md border border-foreground/20 dark:border-[#264E57] bg-card px-3 py-2 text-[13px] text-foreground outline-none focus:border-[#04A7C2] focus:ring-2 focus:ring-[#04A7C2]/25"
                         />
                       )}
                     </div>
@@ -385,11 +444,11 @@ export default function WeekEditorPage() {
                   <div>
                     {/* Desktop column header */}
                     <div className="hidden md:block overflow-x-auto">
-                      <div className="min-w-[1000px]">
-                        <div className={cn('grid gap-1 border-b border-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground', COLS)}>
+                      <div className="min-w-[1020px]">
+                        <div className={cn('grid gap-1 border-b-2 border-foreground/15 dark:border-[#1E3B41] bg-muted/80 dark:bg-[#0A1A1E] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/80', COLS)}>
                           <span />
-                          <span>Exercise</span>
-                          {EXERCISE_FIELDS.map((f) => <span key={f.key}>{f.label}</span>)}
+                          <span className="pl-2">Exercise</span>
+                          {EXERCISE_FIELDS.map((f) => <span key={f.key} className="pl-2">{f.label}</span>)}
                           <span />
                           <span />
                         </div>
@@ -403,13 +462,13 @@ export default function WeekEditorPage() {
                       const blockTypeLabel = labelOf(BLOCK_TYPES, b.blockType);
 
                       return (
-                        <div key={b.id} className="border-b border-border last:border-0" data-testid={`card-block-${b.id}`}>
-                          {/* Block header bar — wraps cleanly at phone width, all actions on the left */}
-                          <div className="flex flex-wrap items-center gap-2 bg-muted/40 px-3 py-2">
-                            <span className={cn('h-3.5 w-1 rounded-full shrink-0', blockAccent(b.blockType))} />
+                        <div key={b.id} className="border-b-2 border-foreground/15 dark:border-[#1E3B41] last:border-0" data-testid={`card-block-${b.id}`}>
+                          {/* Block header bar — distinct tinted band, heavy typography, all actions on the left */}
+                          <div className="flex flex-wrap items-center gap-2 border-b border-foreground/15 dark:border-[#234852] bg-[#E9F1F3] dark:bg-[#132E35] px-3 py-2.5">
+                            <span className={cn('h-5 w-1.5 rounded-full shrink-0', blockAccent(b.blockType))} />
                             {ro ? (
                               blockTypeLabel && (
-                                <span className="rounded bg-card border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                <span className="rounded border border-foreground/20 dark:border-[#2E5D68] bg-card px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-foreground">
                                   {blockTypeLabel}
                                 </span>
                               )
@@ -419,7 +478,7 @@ export default function WeekEditorPage() {
                                 value={b.blockType ?? ''}
                                 onChange={(e) => updBlock(s.id, b.id, (x) => ({ ...x, blockType: (e.target.value || null) as BlockType | null }))}
                                 data-testid={`select-block-type-${b.id}`}
-                                className="h-6 rounded border border-border bg-card px-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground outline-none focus:border-[#04A7C2]"
+                                className="h-7 rounded border border-foreground/25 dark:border-[#2E5D68] bg-card px-2 font-mono text-[11px] font-bold uppercase tracking-wider text-foreground outline-none focus:border-[#04A7C2]"
                               >
                                 <option value="">Custom</option>
                                 {BLOCK_TYPES.map((t) => (
@@ -429,39 +488,39 @@ export default function WeekEditorPage() {
                             )}
 
                             {ro ? (
-                              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{b.title}</span>
+                              <span className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">{b.title}</span>
                             ) : (
                               <input
                                 value={b.title}
                                 onChange={(e) => updBlock(s.id, b.id, (x) => ({ ...x, title: e.target.value }))}
                                 placeholder="Block title"
                                 data-testid={`input-block-title-${b.id}`}
-                                className="w-40 sm:w-48 rounded-sm border border-transparent bg-transparent px-1 font-mono text-[11px] font-semibold uppercase tracking-wider outline-none hover:border-border focus:border-[#04A7C2] focus:bg-card"
+                                className="w-44 sm:w-52 rounded border border-transparent bg-transparent px-1.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-foreground outline-none hover:border-foreground/25 focus:border-[#04A7C2] focus:bg-card"
                               />
                             )}
 
                             {!ro && (
-                              <div className="flex flex-wrap items-center gap-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: [...x.exercises, blankExercise(x.defaults)] }))}
                                   data-testid={`button-add-exercise-${b.id}`}
-                                  className="inline-flex items-center gap-1 rounded bg-selected px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-selected-foreground transition-colors hover:bg-[#04A7C2]/20"
+                                  className="inline-flex items-center gap-1 rounded border border-[#02515E] bg-[#02515E] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white shadow-xs transition-colors hover:bg-[#036575]"
                                 >
-                                  <Plus className="h-3 w-3" /> Exercise
+                                  <Plus className="h-3.5 w-3.5" /> Exercise
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setQuickEntryBlockId(isQuickOpen ? null : b.id)}
                                   data-testid={`button-quick-entry-${b.id}`}
                                   className={cn(
-                                    'inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider transition-colors',
+                                    'inline-flex items-center gap-1 rounded border px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors',
                                     isQuickOpen
-                                      ? 'border-[#04A7C2] bg-[#02515E] text-white'
-                                      : 'border-border bg-card text-foreground hover:border-[#04A7C2] hover:text-teal-ink',
+                                      ? 'border-[#04A7C2] bg-[#01262C] text-[#5CE6D8]'
+                                      : 'border-foreground/25 dark:border-[#2E5D68] bg-card text-foreground hover:border-[#04A7C2] hover:text-teal-ink',
                                   )}
                                 >
-                                  <Zap className="h-3 w-3" /> Quick entry
+                                  <Zap className="h-3.5 w-3.5" /> Quick entry
                                 </button>
                                 <button
                                   type="button"
@@ -469,30 +528,35 @@ export default function WeekEditorPage() {
                                   aria-expanded={bSettingsOpen}
                                   data-testid={`button-block-details-${b.id}`}
                                   className={cn(
-                                    'inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
-                                    bSettingsOpen ? 'bg-selected text-selected-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                    'inline-flex items-center gap-1 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors',
+                                    bSettingsOpen
+                                      ? 'border-[#04A7C2] bg-selected text-selected-foreground'
+                                      : 'border-foreground/20 dark:border-[#264E57] bg-card/80 text-foreground/85 hover:border-[#04A7C2] hover:text-foreground',
                                   )}
                                   title="Block instructions and defaults"
                                 >
-                                  <SlidersHorizontal className="h-3 w-3" />
+                                  <SlidersHorizontal className="h-3.5 w-3.5" />
                                   <span>Details</span>
-                                  {(b.instructions || defSummary.length > 0) && <span className="h-1.5 w-1.5 rounded-full bg-[#04A7C2]" />}
+                                  {(b.instructions || defSummary.length > 0) && <span className="h-2 w-2 rounded-full bg-[#04A7C2]" />}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => updSession(s.id, (x) => ({ ...x, blocks: x.blocks.filter((y) => y.id !== b.id) }))}
                                   data-testid={`button-delete-block-${b.id}`}
-                                  className="rounded p-1 text-muted-foreground hover:text-destructive"
+                                  className="rounded p-1.5 text-foreground/60 hover:bg-destructive/15 hover:text-destructive"
                                   title="Delete block"
                                 >
-                                  <Trash2 className="h-3 w-3" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             )}
 
                             {/* Active defaults summary pill on the right (both draft and read-only) */}
                             {defSummary.length > 0 && !bSettingsOpen && (
-                              <span className="hidden lg:inline-flex items-center gap-1 ml-auto font-mono text-[10px] text-muted-foreground" title="Defaults for new exercises in this block">
+                              <span
+                                className="hidden lg:inline-flex items-center gap-1 ml-auto rounded border border-foreground/15 dark:border-[#2A5863] bg-card/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground/80"
+                                title="Defaults for new exercises in this block"
+                              >
                                 Defaults: {defSummary.join(' · ')}
                               </span>
                             )}
@@ -503,8 +567,8 @@ export default function WeekEditorPage() {
                             <div
                               onClick={() => !ro && toggleInSet(setOpenBlockSettings, b.id)}
                               className={cn(
-                                'border-t border-border/60 bg-muted/15 px-3 py-1.5 text-xs text-muted-foreground italic',
-                                !ro && 'cursor-pointer hover:text-foreground',
+                                'border-b border-foreground/10 dark:border-[#1E3B41] border-l-4 border-l-[#04A7C2]/60 bg-muted/45 dark:bg-[#0F2328] px-3.5 py-2 text-[13px] font-medium text-foreground/85',
+                                !ro && 'cursor-pointer hover:bg-muted/70 dark:hover:bg-[#142F36]',
                               )}
                               data-testid={`text-block-instructions-${b.id}`}
                             >
@@ -514,9 +578,9 @@ export default function WeekEditorPage() {
 
                           {/* Block details drawer: instructions + defaults */}
                           {bSettingsOpen && !ro && (
-                            <div className="border-t border-border bg-muted/20 px-3 py-3 space-y-3" data-testid={`panel-block-details-${b.id}`}>
+                            <div className="border-b-2 border-foreground/15 dark:border-[#234852] bg-[#EDF5F7] dark:bg-[#0F262C] px-3.5 py-3.5 space-y-3" data-testid={`panel-block-details-${b.id}`}>
                               <div>
-                                <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-1">
+                                <label className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/80 mb-1">
                                   Block instructions
                                 </label>
                                 <textarea
@@ -525,23 +589,23 @@ export default function WeekEditorPage() {
                                   onChange={(e) => updBlock(s.id, b.id, (x) => ({ ...x, instructions: e.target.value }))}
                                   placeholder="e.g. EMOM: start each set on the minute"
                                   data-testid={`textarea-block-instructions-${b.id}`}
-                                  className="w-full rounded-md border border-input bg-input-bg px-2.5 py-1.5 text-xs outline-none focus:border-[#04A7C2]"
+                                  className="w-full rounded-md border border-foreground/20 dark:border-[#264E57] bg-card px-3 py-2 text-[13px] text-foreground outline-none focus:border-[#04A7C2] focus:ring-2 focus:ring-[#04A7C2]/25"
                                 />
                               </div>
                               <div>
-                                <div className="flex flex-wrap items-baseline justify-between gap-1 mb-1.5">
-                                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                                <div className="flex flex-wrap items-baseline justify-between gap-1 mb-2">
+                                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-foreground/80">
                                     Defaults for new exercises
                                   </span>
-                                  <span className="text-[11px] text-muted-foreground">
+                                  <span className="text-xs font-medium text-foreground/65">
                                     Applied to + Exercise and Quick entry in this block
                                   </span>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                                   <label className="space-y-1">
-                                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Modality</span>
+                                    <span className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground/75">Modality</span>
                                     <select
-                                      className={selectClass}
+                                      className={fieldInputClass}
                                       value={b.defaults?.modality ?? ''}
                                       onChange={(ev) =>
                                         updBlock(s.id, b.id, (x) => ({
@@ -556,9 +620,9 @@ export default function WeekEditorPage() {
                                     </select>
                                   </label>
                                   <label className="space-y-1">
-                                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Exercise type</span>
+                                    <span className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground/75">Exercise type</span>
                                     <select
-                                      className={selectClass}
+                                      className={fieldInputClass}
                                       value={b.defaults?.exerciseType ?? ''}
                                       onChange={(ev) =>
                                         updBlock(s.id, b.id, (x) => ({
@@ -573,7 +637,7 @@ export default function WeekEditorPage() {
                                     </select>
                                   </label>
                                   <label className="space-y-1">
-                                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Default rest</span>
+                                    <span className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground/75">Default rest</span>
                                     <input
                                       value={b.defaults?.rest ?? ''}
                                       placeholder="e.g. 60s"
@@ -584,11 +648,11 @@ export default function WeekEditorPage() {
                                         }))
                                       }
                                       data-testid={`input-default-rest-${b.id}`}
-                                      className={selectClass}
+                                      className={fieldInputClass}
                                     />
                                   </label>
                                   <label className="space-y-1">
-                                    <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Default RPE</span>
+                                    <span className="block font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground/75">Default RPE</span>
                                     <input
                                       value={b.defaults?.rpe ?? ''}
                                       placeholder="e.g. 7"
@@ -599,7 +663,7 @@ export default function WeekEditorPage() {
                                         }))
                                       }
                                       data-testid={`input-default-rpe-${b.id}`}
-                                      className={selectClass}
+                                      className={fieldInputClass}
                                     />
                                   </label>
                                 </div>
@@ -627,31 +691,57 @@ export default function WeekEditorPage() {
                           )}
 
                           {b.exercises.length === 0 && (
-                            <div className="px-6 py-2.5 text-xs italic text-muted-foreground">No exercises in this block.</div>
+                            <div className="px-6 py-3 text-[13px] font-medium text-muted-foreground">No exercises in this block.</div>
                           )}
 
                           {/* DESKTOP: Horizontal spreadsheet table */}
                           {b.exercises.length > 0 && (
                             <div className="hidden md:block overflow-x-auto">
-                              <div className="min-w-[1000px]">
+                              <div className="min-w-[1020px] divide-y divide-foreground/10 dark:divide-[#1A3840]">
                                 {b.exercises.map((e) => {
                                   const tags = exerciseTags(e);
                                   const open = openDetails.has(e.id);
                                   return (
-                                    <div key={e.id} className={cn(open && 'bg-muted/20')}>
-                                      <div className={cn('group grid items-center gap-1 px-3 py-0.5 hover:bg-muted/30', COLS)} title={summarizePrescription(e)} data-testid={`row-exercise-${e.id}`}>
-                                        <GripVertical className="h-3.5 w-3.5 text-muted-foreground/30" />
+                                    <div
+                                      key={e.id}
+                                      className={cn(
+                                        'even:bg-muted/25 dark:even:bg-[#10262B]/65',
+                                        open && 'bg-[#EDF5F7]/70 dark:bg-[#112A30]',
+                                      )}
+                                    >
+                                      <div
+                                        className={cn('group grid items-center gap-1 px-3 py-1.5 hover:bg-selected/50 dark:hover:bg-[#14353D]/70', COLS)}
+                                        title={summarizePrescription(e)}
+                                        data-testid={`row-exercise-${e.id}`}
+                                      >
+                                        <GripVertical className="h-3.5 w-3.5 text-foreground/30" />
                                         <div className="min-w-0">
-                                          <Cell ro={ro} value={e.name} placeholder="Exercise name" className="font-semibold" onChange={(v) => updEx(s.id, b.id, e.id, { name: v })} testId={`input-exercise-name-${e.id}`} />
+                                          <Cell
+                                            ro={ro}
+                                            value={e.name}
+                                            placeholder="Exercise name"
+                                            showPlaceholderAlways
+                                            className="font-bold text-[13.5px]"
+                                            onChange={(v) => updEx(s.id, b.id, e.id, { name: v })}
+                                            testId={`input-exercise-name-${e.id}`}
+                                          />
                                           {(tags || e.videoUrl) && (
-                                            <div className="flex items-center gap-1.5 px-1.5 pb-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground" data-testid={`text-exercise-tags-${e.id}`}>
+                                            <div className="flex items-center gap-1.5 px-2 pb-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-foreground/60" data-testid={`text-exercise-tags-${e.id}`}>
                                               {tags && <span className={cn(e.required && 'text-teal-ink')}>{tags}</span>}
-                                              {e.videoUrl && <PlayCircle className="h-3 w-3 text-teal-icon" aria-label="Has a video" />}
+                                              {e.videoUrl && <PlayCircle className="h-3.5 w-3.5 text-teal-icon" aria-label="Has a video" />}
                                             </div>
                                           )}
                                         </div>
                                         {EXERCISE_FIELDS.map((f) => (
-                                          <Cell key={f.key} ro={ro} value={e[f.key]} placeholder={f.ph} onChange={(v) => updEx(s.id, b.id, e.id, { [f.key]: v })} className={f.mono ? 'font-mono' : ''} testId={`input-${f.key}-${e.id}`} />
+                                          <Cell
+                                            key={f.key}
+                                            ro={ro}
+                                            value={e[f.key]}
+                                            placeholder={f.ph}
+                                            onChange={(v) => updEx(s.id, b.id, e.id, { [f.key]: v })}
+                                            className={f.key === 'notes' ? 'font-normal text-foreground/90' : 'font-mono font-semibold'}
+                                            testId={`input-${f.key}-${e.id}`}
+                                          />
                                         ))}
                                         <button
                                           type="button"
@@ -659,13 +749,17 @@ export default function WeekEditorPage() {
                                           title={open ? 'Hide details' : 'Type, modality, required, video'}
                                           aria-expanded={open}
                                           data-testid={`button-details-${e.id}`}
-                                          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                                          className="flex h-7 w-7 items-center justify-center rounded border border-transparent text-foreground/65 hover:border-foreground/20 hover:bg-card hover:text-foreground"
                                         >
-                                          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+                                          <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
                                         </button>
                                         {!ro ? (
-                                          <button onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: x.exercises.filter((y) => y.id !== e.id) }))} data-testid={`button-delete-exercise-${e.id}`} className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100">
-                                            <Trash2 className="h-3 w-3" />
+                                          <button
+                                            onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: x.exercises.filter((y) => y.id !== e.id) }))}
+                                            data-testid={`button-delete-exercise-${e.id}`}
+                                            className="flex h-7 w-7 items-center justify-center rounded text-foreground/50 opacity-0 hover:bg-destructive/15 hover:text-destructive group-hover:opacity-100"
+                                          >
+                                            <Trash2 className="h-3.5 w-3.5" />
                                           </button>
                                         ) : <span />}
                                       </div>
@@ -685,28 +779,28 @@ export default function WeekEditorPage() {
 
                           {/* MOBILE (< md): Compact stacked exercise cards with zero horizontal scrolling */}
                           {b.exercises.length > 0 && (
-                            <div className="divide-y divide-border md:hidden">
+                            <div className="divide-y-2 divide-foreground/15 dark:divide-[#1E3B41] md:hidden">
                               {b.exercises.map((e) => {
                                 const tags = exerciseTags(e);
                                 const open = openDetails.has(e.id);
                                 return (
-                                  <div key={e.id} className={cn('px-3 py-2.5 space-y-2', open && 'bg-muted/20')}>
+                                  <div key={e.id} className={cn('px-3 py-3 space-y-2.5 even:bg-muted/20 dark:even:bg-[#10262B]/55', open && 'bg-[#EDF5F7]/70 dark:bg-[#112A30]')}>
                                     <div className="flex items-start gap-2">
                                       <div className="min-w-0 flex-1">
                                         {ro ? (
-                                          <div className="text-sm font-semibold text-foreground">{e.name || 'Untitled exercise'}</div>
+                                          <div className="text-[15px] font-bold text-foreground">{e.name || 'Untitled exercise'}</div>
                                         ) : (
                                           <input
                                             value={e.name}
                                             placeholder="Exercise name"
                                             onChange={(ev) => updEx(s.id, b.id, e.id, { name: ev.target.value })}
-                                            className="h-8 w-full rounded-sm border border-input bg-input-bg px-2 text-sm font-semibold outline-none focus:border-[#04A7C2]"
+                                            className="h-9 w-full rounded-md border border-foreground/20 dark:border-[#264E57] bg-card px-2.5 text-sm font-bold text-foreground outline-none focus:border-[#04A7C2]"
                                           />
                                         )}
                                         {(tags || e.videoUrl) && (
-                                          <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                          <div className="mt-1 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-foreground/65">
                                             {tags && <span className={cn(e.required && 'text-teal-ink')}>{tags}</span>}
-                                            {e.videoUrl && <PlayCircle className="h-3 w-3 text-teal-icon" />}
+                                            {e.videoUrl && <PlayCircle className="h-3.5 w-3.5 text-teal-icon" />}
                                           </div>
                                         )}
                                       </div>
@@ -714,16 +808,16 @@ export default function WeekEditorPage() {
                                         type="button"
                                         onClick={() => toggleInSet(setOpenDetails, e.id)}
                                         aria-expanded={open}
-                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground"
+                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-foreground/20 dark:border-[#264E57] bg-card text-foreground/75 hover:text-foreground"
                                         title="Exercise details"
                                       >
-                                        <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+                                        <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
                                       </button>
                                       {!ro && (
                                         <button
                                           type="button"
                                           onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: x.exercises.filter((y) => y.id !== e.id) }))}
-                                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border text-muted-foreground hover:text-destructive"
+                                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-foreground/20 dark:border-[#264E57] bg-card text-foreground/75 hover:text-destructive"
                                           title="Delete exercise"
                                         >
                                           <Trash2 className="h-3.5 w-3.5" />
@@ -733,29 +827,29 @@ export default function WeekEditorPage() {
 
                                     {ro ? (
                                       <div className="space-y-1">
-                                        <div className="font-mono text-xs text-teal-ink">{summarizePrescription(e)}</div>
-                                        {e.notes && <p className="text-xs text-muted-foreground">{e.notes}</p>}
+                                        <div className="font-mono text-[13px] font-bold text-teal-ink">{summarizePrescription(e)}</div>
+                                        {e.notes && <p className="text-[13px] text-foreground/85">{e.notes}</p>}
                                       </div>
                                     ) : (
-                                      <div className="grid grid-cols-3 gap-1.5">
+                                      <div className="grid grid-cols-3 gap-2">
                                         {EXERCISE_FIELDS.filter((f) => f.key !== 'notes').map((f) => (
                                           <label key={f.key} className="space-y-0.5">
-                                            <span className="block font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">{f.label}</span>
+                                            <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-foreground/70">{f.label}</span>
                                             <input
                                               value={e[f.key]}
                                               placeholder={f.ph}
                                               onChange={(ev) => updEx(s.id, b.id, e.id, { [f.key]: ev.target.value })}
-                                              className={cn('h-7 w-full rounded-sm border border-input bg-input-bg px-1.5 text-xs outline-none focus:border-[#04A7C2]', f.mono && 'font-mono')}
+                                              className="h-8 w-full rounded border border-foreground/20 dark:border-[#264E57] bg-card px-2 font-mono text-[13px] font-semibold text-foreground outline-none placeholder:text-muted-foreground/35 focus:border-[#04A7C2]"
                                             />
                                           </label>
                                         ))}
                                         <label className="col-span-3 space-y-0.5">
-                                          <span className="block font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">Notes</span>
+                                          <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-foreground/70">Notes</span>
                                           <input
                                             value={e.notes}
                                             placeholder="Cue…"
                                             onChange={(ev) => updEx(s.id, b.id, e.id, { notes: ev.target.value })}
-                                            className="h-7 w-full rounded-sm border border-input bg-input-bg px-2 text-xs outline-none focus:border-[#04A7C2]"
+                                            className="h-8 w-full rounded border border-foreground/20 dark:border-[#264E57] bg-card px-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground/45 focus:border-[#04A7C2]"
                                           />
                                         </label>
                                       </div>
@@ -788,9 +882,9 @@ export default function WeekEditorPage() {
                         }))
                       }
                       data-testid={`button-add-block-${s.id}`}
-                      className="flex w-full items-center justify-center gap-1.5 border-t border-dashed border-border py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                      className="flex w-full items-center justify-center gap-1.5 border-t-2 border-dashed border-foreground/20 dark:border-[#234852] bg-muted/35 dark:bg-[#0B1E23] py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-foreground/75 hover:bg-selected hover:text-selected-foreground transition-colors"
                     >
-                      <Plus className="h-3.5 w-3.5" /> Add block
+                      <Plus className="h-4 w-4" /> Add block
                     </button>
                   )}
                 </section>
@@ -798,7 +892,7 @@ export default function WeekEditorPage() {
             })
           )}
           {!ro && week && week.sessions.length > 0 && (
-            <Button variant="outline" className="w-full border-dashed" onClick={() => updWeek((w) => ({ ...w, sessions: [...w.sessions, newSession(w.sessions.length + 1)] }))} data-testid="button-add-session">
+            <Button variant="outline" className="w-full border-2 border-dashed border-foreground/25 dark:border-[#254B54] py-5 font-mono text-xs font-bold uppercase tracking-wider" onClick={() => updWeek((w) => ({ ...w, sessions: [...w.sessions, newSession(w.sessions.length + 1)] }))} data-testid="button-add-session">
               <Plus className="mr-1.5 h-4 w-4" /> Add session
             </Button>
           )}
@@ -822,17 +916,17 @@ function ExerciseDetailsPanel({
   return (
     <div
       className={cn(
-        'grid gap-3 pt-1',
+        'grid gap-3 pt-2',
         compact
           ? 'grid-cols-2 pb-1'
-          : 'px-9 pb-3 sm:grid-cols-[repeat(2,minmax(0,160px))_auto_minmax(0,1fr)] sm:items-end',
+          : 'px-9 pb-3.5 sm:grid-cols-[repeat(2,minmax(0,170px))_auto_minmax(0,1fr)] sm:items-end',
       )}
       data-testid={`panel-details-${e.id}`}
     >
       <label className="space-y-1">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Type</span>
+        <span className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/75">Type</span>
         <select
-          className={selectClass}
+          className={fieldInputClass}
           disabled={ro}
           value={e.exerciseType ?? ''}
           onChange={(ev) => onUpdate({ exerciseType: (ev.target.value || null) as ExerciseType | null })}
@@ -843,9 +937,9 @@ function ExerciseDetailsPanel({
         </select>
       </label>
       <label className="space-y-1">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Modality</span>
+        <span className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/75">Modality</span>
         <select
-          className={selectClass}
+          className={fieldInputClass}
           disabled={ro}
           value={e.modality ?? ''}
           onChange={(ev) => onUpdate({ modality: (ev.target.value || null) as Modality | null })}
@@ -855,23 +949,24 @@ function ExerciseDetailsPanel({
           {MODALITIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </label>
-      <label className={cn('flex h-8 items-center gap-2 text-xs', compact && 'col-span-2', !ro && 'cursor-pointer')}>
+      <label className={cn('flex h-9 items-center gap-2 text-[13px] font-semibold text-foreground', compact && 'col-span-2', !ro && 'cursor-pointer')}>
         <input
           type="checkbox"
           disabled={ro}
           checked={e.required}
           onChange={(ev) => onUpdate({ required: ev.target.checked })}
           data-testid={`checkbox-required-${e.id}`}
+          className="h-4 w-4 accent-[#02515E]"
         />
         Required
       </label>
       <label className={cn('space-y-1', compact && 'col-span-2')}>
-        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Video link</span>
+        <span className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/75">Video link</span>
         {ro ? (
           e.videoUrl ? (
-            <a href={e.videoUrl} target="_blank" rel="noreferrer" className="block h-8 truncate text-xs leading-8 text-teal-ink underline">{e.videoUrl}</a>
+            <a href={e.videoUrl} target="_blank" rel="noreferrer" className="block h-9 truncate text-[13px] font-medium leading-9 text-teal-ink underline">{e.videoUrl}</a>
           ) : (
-            <span className="block h-8 text-xs leading-8 text-muted-foreground/60">—</span>
+            <span className="block h-9 text-[13px] leading-9 text-muted-foreground/60">—</span>
           )
         ) : (
           <input
@@ -880,7 +975,7 @@ function ExerciseDetailsPanel({
             placeholder="https://…"
             onChange={(ev) => onUpdate({ videoUrl: ev.target.value })}
             data-testid={`input-video-${e.id}`}
-            className={selectClass}
+            className={fieldInputClass}
           />
         )}
       </label>
