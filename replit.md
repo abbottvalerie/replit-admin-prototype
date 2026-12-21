@@ -25,11 +25,16 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 - **Publishing never moves anyone.** Moving athletes to a newer version is a separate, explicit step, and they keep their start date and current week.
 - **Plan: Coach Pro**, A$25/month or A$250/year, 10 athletes included, extra athletes A$1.29/athlete/month, 30-day trial (all in `lib/plan.ts`).
 - **A pending invite does not use a seat.** An athlete uses a seat once they accept.
+- **Exercise fields match the platform** (`lib/types.ts`):
+	- Sets, reps, weight, time, cadence (RPM), RPE, rest and notes are on the row.
+	- Exercise type, modality, Required and the video link are behind each row's details toggle.
+	- Type and modality use the platform's lists.
+	- **There is no tempo field**: put tempo cues in Notes.
+	- Hovering a row shows the platform's one-line summary, from `summarizePrescription`.
 
 ## Concepts still being decided (don't build further on them without asking)
 
 - Coach profile fields: bio, location, certification and timezone. The real platform doesn't store these yet.
-- Exercise fields: the real platform uses number ranges for weight, sets, reps, time, cadence (rpm) and RPE, plus exercise type, modality, a video link and a "required" flag. It has no "tempo" field. The prototype's free-text fields are a stand-in.
 - Seat states for athletes who already pay for Pro themselves (they move onto the coach's seat at their renewal date).
 
 ## User preferences

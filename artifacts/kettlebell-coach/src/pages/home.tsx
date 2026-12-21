@@ -13,7 +13,7 @@ export default function HomePage() {
   const list = [
     { key: 'business', title: 'Name your business', body: 'Athletes see this on every invite and program.', href: data.coach.business ? '/profile' : '/welcome', cta: 'Add details' },
     { key: 'invite', title: 'Invite your first athlete', body: `${PLAN.includedAthletes} athletes are included on your plan.`, href: '/athletes', cta: 'Invite athlete' },
-    { key: 'program', title: 'Build a program', body: 'Weeks, sessions, blocks and exercises — down to cadence and tempo.', href: '/programs', cta: 'Create program' },
+    { key: 'program', title: 'Build a program', body: 'Weeks, sessions, blocks and exercises — down to bell weight, cadence and rest.', href: '/programs', cta: 'Create program' },
     { key: 'assign', title: 'Assign it with a start date', body: 'Publish a version, then put an athlete on it.', href: '/programs', cta: 'Assign' },
   ] as const;
 
