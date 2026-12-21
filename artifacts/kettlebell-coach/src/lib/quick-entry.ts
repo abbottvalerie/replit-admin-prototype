@@ -17,7 +17,7 @@ export interface ParsedQuickLine {
  *
  * Supported tokens (any order):
  * - weight:  @24kg, @2x24kg, @35lb, @16-20kg
- * - rest:    rest 60s, rest 1:30, rest 2min
+ * - rest:    rest 60s, rest 1:30, rest 2min, rest 90 (seconds)
  * - rpe:     rpe 7, rpe 7.5, rpe 7-8
  * - cadence: 18rpm, 18 rpm, 16-18rpm
  * - sets x time: 3x 0:45, 3 x 30s, 3x5min
@@ -50,9 +50,10 @@ export function parseQuickEntryLine(line: string, defaults?: BlockDefaults): Par
     weight = m[1].replace(/\s+/g, '');
   });
 
-  // 2. Rest (rest 60s, rest 1:30, rest 2min, rest 2m)
-  pull(/\brest\s+(\d+:\d{2}|\d+(?:\.\d+)?\s*(?:secs?|s|mins?|m))\b/i, (m) => {
-    rest = m[1].replace(/\s+/g, '');
+  // 2. Rest (rest 60s, rest 1:30, rest 2min, rest 2m; a bare number is seconds: rest 90 → 90s)
+  pull(/\brest\s+(\d+:\d{2}|\d+(?:\.\d+)?(?:\s*(?:secs?|s|mins?|m))?)\b/i, (m) => {
+    const value = m[1].replace(/\s+/g, '');
+    rest = /^\d+(?:\.\d+)?$/.test(value) ? `${value}s` : value;
   });
 
   // 3. RPE (rpe 7, rpe 7.5, rpe 7-8)

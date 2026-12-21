@@ -31,15 +31,25 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 	- Type and modality use the platform's lists.
 	- **There is no tempo field**: put tempo cues in Notes.
 	- Hovering a row shows the platform's one-line summary, from `summarizePrescription`.
+- **Session, block and week details use the platform's fields and values** (`lib/types.ts`):
+	- Session: title, day of week, objective and instructions. **Days are stored as the platform stores them: 0–6 with Sunday = 0, and `null` for unscheduled.** Coaches see them Monday-first. Sunday is 0, so check `!= null`, never truthiness.
+	- Block: title, type and instructions. **The type is stored as its label** ("Warm-up", "Main", "Accessory", "Conditioning", "Strength", "Mobility"). No type ("Custom") is `null`.
+	- Week: title and notes.
+- **Block defaults are kept and saved with the block** (modality, exercise type, rest, RPE). New exercises in the block start with them, and they carry into published versions and duplicates. The platform doesn't store them yet: slice 42 adds a `defaults` column on program_blocks.
+- **Quick entry** (`lib/quick-entry.ts`):
+	- One exercise per line, with a live preview before adding.
+	- Lines it can't read stay in the box after "Add", so nothing typed is lost.
+	- **This parser is the reference**, and the platform's quick entry should adopt it. It's better than the platform's, adding cadence, sets × time and ranges, and reading "rest 90" as seconds.
+- **Week editor look and feel** (approved by Val as "fresh"):
+	- quick-entry token chips and "(default)" labels in the preview
+	- block headers colour-coded by type, showing their defaults
+	- stacked exercise cards on phones (under 768px)
+	- the week rail's notes dot and title subtitle
 
 ## Concepts still being decided (don't build further on them without asking)
 
 - Coach profile fields: bio, location, certification and timezone. The real platform doesn't store these yet.
 - Seat states for athletes who already pay for Pro themselves (they move onto the coach's seat at their renewal date).
-- Week editor quick-entry token chips (clickable shorthand buttons above the preview) and inherited-default labels in the live preview.
-- Block header color-coding by blockType and showing active block defaults inline in the block header bar.
-- Mobile (< 768px) stacked exercise cards in the week editor as an alternative to horizontally scrolling the desktop exercise table.
-- Week notes dot indicator and week title subtitle in the left week-switcher rail.
 
 ## User preferences
 

@@ -21,6 +21,7 @@ import { useStore, uid } from '@/lib/store';
 import {
   BLOCK_TYPES,
   DAYS_OF_WEEK,
+  dayLabel,
   EXERCISE_FIELDS,
   EXERCISE_TYPES,
   MODALITIES,
@@ -51,15 +52,15 @@ function exerciseTags(e: Exercise) {
 
 function blockAccent(t: BlockType | null) {
   switch (t) {
-    case 'warmup':
-    case 'mobility':
+    case 'Warm-up':
+    case 'Mobility':
       return 'bg-[#04A7C2]';
-    case 'main':
-    case 'strength':
+    case 'Main':
+    case 'Strength':
       return 'bg-[#02515E] dark:bg-[#5CE6D8]';
-    case 'conditioning':
+    case 'Conditioning':
       return 'bg-[#00B8A5]';
-    case 'accessory':
+    case 'Accessory':
       return 'bg-[#F5A524]';
     default:
       return 'bg-foreground/45';
@@ -339,21 +340,22 @@ export default function WeekEditorPage() {
                         {String(si + 1).padStart(2, '0')}
                       </span>
                       {ro ? (
-                        s.dayOfWeek && (
+                        s.dayOfWeek != null && (
                           <span className="rounded border border-[#5CE6D8]/40 bg-[#0B3E47] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5CE6D8]" data-testid={`badge-day-${s.id}`}>
-                            {s.dayOfWeek}
+                            {dayLabel(s.dayOfWeek)}
                           </span>
                         )
                       ) : (
                         <select
                           aria-label="Day of week"
-                          value={s.dayOfWeek ?? 'Unscheduled'}
-                          onChange={(e) => updSession(s.id, (x) => ({ ...x, dayOfWeek: e.target.value as DayOfWeek }))}
+                          value={s.dayOfWeek ?? ''}
+                          onChange={(e) => updSession(s.id, (x) => ({ ...x, dayOfWeek: e.target.value === '' ? null : (Number(e.target.value) as DayOfWeek) }))}
                           data-testid={`select-day-${s.id}`}
                           className="h-8 rounded border border-[#5CE6D8]/45 bg-[#0B3E47] px-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5CE6D8] outline-none focus:border-[#5CE6D8] focus:ring-2 focus:ring-[#5CE6D8]/30"
                         >
+                          <option value="" className="bg-[#01262C] text-white">Unscheduled</option>
                           {DAYS_OF_WEEK.map((d) => (
-                            <option key={d} value={d} className="bg-[#01262C] text-white">{d}</option>
+                            <option key={d.value} value={d.value} className="bg-[#01262C] text-white">{d.label}</option>
                           ))}
                         </select>
                       )}
@@ -459,7 +461,7 @@ export default function WeekEditorPage() {
                       const bSettingsOpen = openBlockSettings.has(b.id);
                       const isQuickOpen = quickEntryBlockId === b.id;
                       const defSummary = blockDefaultsSummary(b.defaults);
-                      const blockTypeLabel = labelOf(BLOCK_TYPES, b.blockType);
+                      const blockTypeLabel = b.blockType;
 
                       return (
                         <div key={b.id} className="border-b-2 border-foreground/15 dark:border-[#1E3B41] last:border-0" data-testid={`card-block-${b.id}`}>
@@ -482,7 +484,7 @@ export default function WeekEditorPage() {
                               >
                                 <option value="">Custom</option>
                                 {BLOCK_TYPES.map((t) => (
-                                  <option key={t.value} value={t.value}>{t.label}</option>
+                                  <option key={t} value={t}>{t}</option>
                                 ))}
                               </select>
                             )}
@@ -987,14 +989,14 @@ function newSession(n: number): Session {
   return {
     id: uid('ss'),
     title: `Session ${n}`,
-    dayOfWeek: 'Unscheduled',
+    dayOfWeek: null,
     objective: '',
     instructions: '',
     blocks: [
-      { id: uid('bl'), title: 'Warm-up', blockType: 'warmup', defaults: { modality: 'kettlebell' }, exercises: [] },
-      { id: uid('bl'), title: 'Technique / Ballistics', blockType: 'main', defaults: { modality: 'kettlebell', rpe: '6' }, exercises: [] },
-      { id: uid('bl'), title: 'Main Work', blockType: 'strength', defaults: { modality: 'kettlebell', rest: '60s', rpe: '7' }, exercises: [] },
-      { id: uid('bl'), title: 'Conditioning / Finisher', blockType: 'conditioning', defaults: { modality: 'kettlebell', rest: '60s' }, exercises: [] },
+      { id: uid('bl'), title: 'Warm-up', blockType: 'Warm-up', defaults: { modality: 'kettlebell' }, exercises: [] },
+      { id: uid('bl'), title: 'Technique / Ballistics', blockType: 'Main', defaults: { modality: 'kettlebell', rpe: '6' }, exercises: [] },
+      { id: uid('bl'), title: 'Main Work', blockType: 'Strength', defaults: { modality: 'kettlebell', rest: '60s', rpe: '7' }, exercises: [] },
+      { id: uid('bl'), title: 'Conditioning / Finisher', blockType: 'Conditioning', defaults: { modality: 'kettlebell', rest: '60s' }, exercises: [] },
     ],
   };
 }

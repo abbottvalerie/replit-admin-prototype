@@ -45,7 +45,7 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
   const bell = week <= 3 ? '16kg' : '20kg';
   const cadence = 14 + week + (s === 2 ? 2 : 0);
   const titles = ['Day A — Volume', 'Day B — Cadence', 'Day C — Test Sim'];
-  const days: DayOfWeek[] = ['Monday', 'Wednesday', 'Friday'];
+  const days: DayOfWeek[] = [1, 3, 5]; // Mon, Wed, Fri
   const objectives = [
     `Build snatch volume at ${bell} with crisp lockouts`,
     `Hold ${cadence} rpm pace without rushing the hand switch`,
@@ -72,7 +72,7 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
     blocks: [
       block(
         'Warm-up',
-        'warmup',
+        'Warm-up',
         [
           ex('Halo', { exerciseType: 'other', sets: '2', reps: '5/5', weight: '12kg', notes: 'Slow. Ribs down, glutes on' }),
           ex('Goblet Squat Pry', { exerciseType: 'squat', sets: '2', time: '0:45', weight: '16kg', notes: 'Pry knees out at bottom' }),
@@ -84,7 +84,7 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
       ),
       block(
         'Technique / Ballistics',
-        'main',
+        'Main',
         [
           ex('Two-hand Swing', { exerciseType: 'hinge', sets: '5', reps: '10', weight: '24kg', rpe: '6', rest: '30s', notes: 'Hike pass high, snap hips' }),
           ex('High Pull', { exerciseType: 'snatch', sets: '3', reps: '5/5', weight: bell, rpe: '6', rest: '45s', notes: 'Pull the bell back, not up' }),
@@ -95,7 +95,7 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
       ),
       block(
         'Snatch Volume',
-        'strength',
+        'Strength',
         [
           ex(s === 3 ? 'Snatch Test Simulation' : 'Snatch EMOM', {
             exerciseType: 'snatch',
@@ -117,7 +117,7 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
       ),
       block(
         'Conditioning / Finisher',
-        'conditioning',
+        'Conditioning',
         [conditioning],
         {
           defaults: { modality: 'kettlebell', rest: '60s' },
@@ -145,7 +145,7 @@ function snatchWeeks(count: number, bump = false): Week[] {
 }
 
 function swingWeeks(): Week[] {
-  const days: DayOfWeek[] = ['Tuesday', 'Thursday', 'Unscheduled'];
+  const days: (DayOfWeek | null)[] = [2, 4, null]; // Tue, Thu, unscheduled
   const objectives = [
     'Groove the hip hinge before adding ballistic speed',
     'Build crisp two-hand swing timing and float',
@@ -165,13 +165,13 @@ function swingWeeks(): Week[] {
       blocks: [
         block(
           'Warm-up',
-          'mobility',
+          'Mobility',
           [ex('Hip Hinge Dowel Drill', { exerciseType: 'hinge', modality: 'other', sets: '2', reps: '8', notes: 'Three points of contact. Slow down, fast up.' })],
           { defaults: { modality: 'bodyweight' } },
         ),
         block(
           'Technique',
-          'main',
+          'Main',
           [
             ex('Kettlebell Deadlift', { exerciseType: 'hinge', required: true, sets: '3', reps: '8', weight: w === 1 ? '16kg' : '20kg', rpe: '6', rest: '60s', notes: 'Bell between mid-foot' }),
             ex('Hike & Park', { exerciseType: 'hinge', sets: '5', reps: '1', weight: '12kg', rest: '20s', notes: 'Wrists high in the groin' }),
@@ -180,7 +180,7 @@ function swingWeeks(): Week[] {
         ),
         block(
           'Swing Volume',
-          'conditioning',
+          'Conditioning',
           [
             ex('Two-hand Swing', { exerciseType: 'hinge', required: true, sets: String(5 + w * 2), reps: '10', weight: '12kg', rpe: '6', rest: '45s', notes: 'Float, then attack the backswing' }),
           ],
@@ -191,7 +191,7 @@ function swingWeeks(): Week[] {
         ),
         block(
           'Finisher',
-          'accessory',
+          'Accessory',
           [ex('Plank', { exerciseType: 'other', modality: 'bodyweight', sets: '3', time: '0:30', rest: '30s', notes: 'Squeeze everything' })],
           { defaults: { modality: 'bodyweight', rest: '30s' } },
         ),
