@@ -36,6 +36,10 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 
 - Coach profile fields: bio, location, certification and timezone. The real platform doesn't store these yet.
 - Seat states for athletes who already pay for Pro themselves (they move onto the coach's seat at their renewal date).
+- Week editor quick-entry token chips (clickable shorthand buttons above the preview) and inherited-default labels in the live preview.
+- Block header color-coding by blockType and showing active block defaults inline in the block header bar.
+- Mobile (< 768px) stacked exercise cards in the week editor as an alternative to horizontally scrolling the desktop exercise table.
+- Week notes dot indicator and week title subtitle in the left week-switcher rail.
 
 ## User preferences
 

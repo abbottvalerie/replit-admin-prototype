@@ -19,7 +19,12 @@ function cloneWeeks(weeks: Week[]): Week[] {
     sessions: w.sessions.map((s) => ({
       ...s,
       id: uid('ss'),
-      blocks: s.blocks.map((b) => ({ ...b, id: uid('bl'), exercises: b.exercises.map((e) => ({ ...e, id: uid('ex') })) })),
+      blocks: s.blocks.map((b) => ({
+        ...b,
+        id: uid('bl'),
+        defaults: b.defaults ? { ...b.defaults } : undefined,
+        exercises: b.exercises.map((e) => ({ ...e, id: uid('ex') })),
+      })),
     })),
   }));
 }

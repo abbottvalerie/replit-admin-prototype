@@ -31,6 +31,35 @@ export const MODALITIES = [
 ] as const;
 export type Modality = (typeof MODALITIES)[number]['value'];
 
+export const DAYS_OF_WEEK = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+  'Unscheduled',
+] as const;
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];
+
+export const BLOCK_TYPES = [
+  { value: 'warmup', label: 'Warm-up' },
+  { value: 'main', label: 'Main' },
+  { value: 'accessory', label: 'Accessory' },
+  { value: 'conditioning', label: 'Conditioning' },
+  { value: 'strength', label: 'Strength' },
+  { value: 'mobility', label: 'Mobility' },
+] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number]['value'];
+
+export interface BlockDefaults {
+  modality?: Modality | null;
+  exerciseType?: ExerciseType | null;
+  rest?: string;
+  rpe?: string;
+}
+
 /**
  * Mirrors the platform's program exercise (ProgramBlockExercise + its
  * prescription). The platform stores sets, reps, weight, time, rpm and rpe as
@@ -55,17 +84,17 @@ export interface Exercise {
   notes: string;
 }
 
-export const emptyExercise = (): Omit<Exercise, 'id'> => ({
+export const emptyExercise = (defaults?: BlockDefaults): Omit<Exercise, 'id'> => ({
   name: '',
-  exerciseType: null,
-  modality: null,
+  exerciseType: defaults?.exerciseType ?? null,
+  modality: defaults?.modality ?? null,
   sets: '',
   reps: '',
   weight: '',
   time: '',
   rpm: '',
-  rpe: '',
-  rest: '',
+  rpe: defaults?.rpe ?? '',
+  rest: defaults?.rest ?? '',
   required: false,
   videoUrl: '',
   notes: '',
@@ -75,7 +104,7 @@ export const labelOf = <T extends { value: string; label: string }>(list: readon
   list.find((o) => o.value === value)?.label ?? null;
 
 /** The platform's one-line summary, e.g. "5 × 10 • @ 24kg • 18 RPM • RPE 7 • Rest 30s". */
-export function summarizePrescription(e: Exercise): string {
+export function summarizePrescription(e: Omit<Exercise, 'id'>): string {
   const parts: string[] = [];
   if (e.sets && e.reps) parts.push(`${e.sets} × ${e.reps}`);
   else if (e.sets && e.time) parts.push(`${e.sets} × ${e.time}`);
@@ -86,9 +115,33 @@ export function summarizePrescription(e: Exercise): string {
   if (e.rest) parts.push(`Rest ${e.rest}`);
   return parts.length ? parts.join(' • ') : 'No prescription yet';
 }
-export interface Block { id: string; name: string; exercises: Exercise[] }
-export interface Session { id: string; name: string; blocks: Block[] }
-export interface Week { id: string; number: number; sessions: Session[] }
+
+export interface Block {
+  id: string;
+  title: string;
+  blockType: BlockType | null;
+  instructions?: string;
+  defaults?: BlockDefaults;
+  exercises: Exercise[];
+}
+
+export interface Session {
+  id: string;
+  title: string;
+  dayOfWeek?: DayOfWeek;
+  objective?: string;
+  instructions?: string;
+  blocks: Block[];
+}
+
+export interface Week {
+  id: string;
+  number: number;
+  title?: string;
+  notes?: string;
+  sessions: Session[];
+}
+
 export interface Version {
   id: string;
   number: number;
