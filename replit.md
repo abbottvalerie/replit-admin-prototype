@@ -30,7 +30,7 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 	- Exercise type, modality, Required and the video link are behind each row's details toggle.
 	- Type and modality use the platform's lists.
 	- **There is no tempo field**: put tempo cues in Notes.
-	- The row summary follows the platform's format, from `summarizePrescription`.
+	- Hovering a row shows the platform's one-line summary, from `summarizePrescription`.
 
 ## Concepts still being decided (don't build further on them without asking)
 

@@ -11,6 +11,7 @@ import {
   MODALITIES,
   emptyExercise,
   labelOf,
+  summarizePrescription,
   type Block,
   type Exercise,
   type ExerciseType,
@@ -216,7 +217,7 @@ export default function WeekEditorPage() {
                           const open = openDetails.has(e.id);
                           return (
                             <div key={e.id} className={cn(open && 'bg-muted/20')}>
-                              <div className={cn('group grid items-center gap-1 px-3 py-0.5 hover:bg-muted/30', COLS)} data-testid={`row-exercise-${e.id}`}>
+                              <div className={cn('group grid items-center gap-1 px-3 py-0.5 hover:bg-muted/30', COLS)} title={summarizePrescription(e)} data-testid={`row-exercise-${e.id}`}>
                                 <GripVertical className="h-3.5 w-3.5 text-muted-foreground/30" />
                                 <div className="min-w-0">
                                   <Cell ro={ro} value={e.name} placeholder="Exercise name" className="font-semibold" onChange={(v) => updEx(s.id, b.id, e.id, { name: v })} testId={`input-exercise-name-${e.id}`} />
