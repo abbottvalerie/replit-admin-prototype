@@ -1,4 +1,4 @@
-import type { Block, Exercise, Feedback, Session, Week, WorkspaceData } from './types';
+import { emptyExercise, type Block, type Exercise, type Feedback, type Session, type Week, type WorkspaceData } from './types';
 
 let n = 0;
 const id = (p: string) => `${p}-s${++n}`;
@@ -9,17 +9,10 @@ const iso = (d: number) => {
 };
 
 const ex = (name: string, f: Partial<Omit<Exercise, 'id' | 'name'>>): Exercise => ({
+  ...emptyExercise(),
   id: id('ex'),
   name,
-  sets: '',
-  reps: '',
-  weight: '',
-  rpe: '',
-  duration: '',
-  tempo: '',
-  cadence: '',
-  rest: '',
-  notes: '',
+  modality: 'kettlebell',
   ...f,
 });
 const block = (name: string, exercises: Exercise[]): Block => ({ id: id('bl'), name, exercises });
@@ -30,31 +23,33 @@ function snatchSession(week: number, s: number, bump: boolean): Session {
   const names = ['Day A — Volume', 'Day B — Cadence', 'Day C — Test Sim'];
   const conditioning =
     s === 1
-      ? ex('Double KB Front Squat', { sets: '4', reps: '6', weight: '2x16kg', rpe: '7', tempo: '3-1-X', rest: '90s', notes: 'Elbows tight to ribs' })
+      ? ex('Double KB Front Squat', { exerciseType: 'squat', sets: '4', reps: '6', weight: '2x16kg', rpe: '7', rest: '90s', notes: 'Elbows tight to ribs. 3s down.' })
       : s === 2
-        ? ex('Farmer Carry', { sets: '3', duration: '0:45', weight: '2x24kg', rest: '60s', notes: 'Grip recovery — crush the handle' })
-        : ex('Suitcase Carry', { sets: '2', duration: '1:00', weight: '24kg', rest: '60s', notes: 'Per side, no lean' });
+        ? ex('Farmer Carry', { exerciseType: 'carry', sets: '3', time: '0:45', weight: '2x24kg', rest: '60s', notes: 'Grip recovery — crush the handle' })
+        : ex('Suitcase Carry', { exerciseType: 'carry', sets: '2', time: '1:00', weight: '24kg', rest: '60s', notes: 'Per side, no lean' });
   return {
     id: id('ss'),
     name: names[s - 1],
     blocks: [
       block('Warm-up', [
-        ex('Halo', { sets: '2', reps: '5/5', weight: '12kg', tempo: 'Slow', notes: 'Ribs down, glutes on' }),
-        ex('Goblet Squat Pry', { sets: '2', duration: '0:45', weight: '16kg', notes: 'Pry knees out at bottom' }),
+        ex('Halo', { exerciseType: 'other', sets: '2', reps: '5/5', weight: '12kg', notes: 'Slow. Ribs down, glutes on' }),
+        ex('Goblet Squat Pry', { exerciseType: 'squat', sets: '2', time: '0:45', weight: '16kg', notes: 'Pry knees out at bottom' }),
       ]),
       block('Technique / Ballistics', [
-        ex('Two-hand Swing', { sets: '5', reps: '10', weight: '24kg', rpe: '6', rest: '30s', notes: 'Hike pass high, snap hips' }),
-        ex('High Pull', { sets: '3', reps: '5/5', weight: bell, rpe: '6', rest: '45s', notes: 'Pull the bell back, not up' }),
+        ex('Two-hand Swing', { exerciseType: 'hinge', sets: '5', reps: '10', weight: '24kg', rpe: '6', rest: '30s', notes: 'Hike pass high, snap hips' }),
+        ex('High Pull', { exerciseType: 'snatch', sets: '3', reps: '5/5', weight: bell, rpe: '6', rest: '45s', notes: 'Pull the bell back, not up' }),
       ]),
       block('Snatch Volume', [
         ex(s === 3 ? 'Snatch Test Simulation' : 'Snatch EMOM', {
+          exerciseType: 'snatch',
+          required: true,
           sets: s === 3 ? '1' : String(8 + week + (bump ? 2 : 0)),
           reps: s === 3 ? '100 total' : '6/6',
           weight: bell,
           rpe: s === 3 ? '9' : '7',
-          duration: s === 3 ? '5:00' : `${8 + week}:00`,
-          cadence: `${cadence} rpm`,
-          rest: s === 3 ? '—' : 'Rest of min',
+          time: s === 3 ? '5:00' : `${8 + week}:00`,
+          rpm: String(cadence),
+          rest: s === 3 ? '' : 'Rest of min',
           notes: s === 3 ? 'Switch hands freely; hold cadence, no sprints' : 'Tame the arc, punch through at top',
         }),
       ]),
@@ -79,15 +74,15 @@ function swingWeeks(): Week[] {
       id: id('ss'),
       name: ['Hinge Patterning', 'Swing Practice', 'Strength Pairing'][s - 1],
       blocks: [
-        block('Warm-up', [ex('Hip Hinge Dowel Drill', { sets: '2', reps: '8', tempo: '3-0-1', notes: 'Three points of contact' })]),
+        block('Warm-up', [ex('Hip Hinge Dowel Drill', { exerciseType: 'hinge', modality: 'other', sets: '2', reps: '8', notes: 'Three points of contact. Slow down, fast up.' })]),
         block('Technique', [
-          ex('Kettlebell Deadlift', { sets: '3', reps: '8', weight: w === 1 ? '16kg' : '20kg', rpe: '6', rest: '60s', notes: 'Bell between mid-foot' }),
-          ex('Hike & Park', { sets: '5', reps: '1', weight: '12kg', rest: '20s', notes: 'Wrists high in the groin' }),
+          ex('Kettlebell Deadlift', { exerciseType: 'hinge', required: true, sets: '3', reps: '8', weight: w === 1 ? '16kg' : '20kg', rpe: '6', rest: '60s', notes: 'Bell between mid-foot' }),
+          ex('Hike & Park', { exerciseType: 'hinge', sets: '5', reps: '1', weight: '12kg', rest: '20s', notes: 'Wrists high in the groin' }),
         ]),
         block('Swing Volume', [
-          ex('Two-hand Swing', { sets: String(5 + w * 2), reps: '10', weight: '12kg', rpe: '6', rest: '45s', notes: 'Float, then attack the backswing' }),
+          ex('Two-hand Swing', { exerciseType: 'hinge', required: true, sets: String(5 + w * 2), reps: '10', weight: '12kg', rpe: '6', rest: '45s', notes: 'Float, then attack the backswing' }),
         ]),
-        block('Finisher', [ex('Plank', { sets: '3', duration: '0:30', rest: '30s', notes: 'Squeeze everything' })]),
+        block('Finisher', [ex('Plank', { exerciseType: 'other', modality: 'bodyweight', sets: '3', time: '0:30', rest: '30s', notes: 'Squeeze everything' })]),
       ],
     })),
   }));

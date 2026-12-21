@@ -1,15 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
-import { ArrowLeft, Plus, Trash2, Lock, Copy, GripVertical } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Lock, Copy, GripVertical, ChevronDown, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useStore, uid } from '@/lib/store';
-import { EXERCISE_FIELDS, type Block, type Exercise, type Session, type Week } from '@/lib/types';
+import {
+  EXERCISE_FIELDS,
+  EXERCISE_TYPES,
+  MODALITIES,
+  emptyExercise,
+  labelOf,
+  type Block,
+  type Exercise,
+  type ExerciseType,
+  type Modality,
+  type Session,
+  type Week,
+} from '@/lib/types';
 import { VersionPill, EmptyState } from '@/components/kit';
 
-const blankExercise = (): Exercise => ({ id: uid('ex'), name: '', sets: '', reps: '', weight: '', rpe: '', duration: '', tempo: '', cadence: '', rest: '', notes: '' });
-const COLS = 'grid-cols-[18px_minmax(150px,1.4fr)_44px_56px_60px_40px_56px_56px_64px_52px_minmax(150px,1.6fr)_28px]';
+const blankExercise = (): Exercise => ({ id: uid('ex'), ...emptyExercise() });
+// grip · exercise · sets · reps · weight · time · rpm · rpe · rest · notes · details · delete
+const COLS = 'grid-cols-[18px_minmax(170px,1.4fr)_44px_56px_64px_52px_44px_40px_64px_minmax(150px,1.6fr)_28px_28px]';
+
+/** Type, modality and Required as one short line under the exercise name. */
+function exerciseTags(e: Exercise) {
+  return [labelOf(EXERCISE_TYPES, e.exerciseType), labelOf(MODALITIES, e.modality), e.required ? 'Required' : null].filter(Boolean).join(' · ');
+}
+
+const selectClass =
+  'h-8 w-full rounded-sm border border-border bg-card px-2 text-xs outline-none focus:border-foreground disabled:cursor-default disabled:opacity-100';
 
 function Cell({ value, onChange, ro, placeholder, className, testId }: { value: string; onChange: (v: string) => void; ro: boolean; placeholder?: string; className?: string; testId?: string }) {
   if (ro) return <div className={cn('truncate px-1.5 py-1 text-xs', !value && 'text-muted-foreground/50', className)} title={value}>{value || '—'}</div>;
@@ -29,6 +50,14 @@ export default function WeekEditorPage() {
   const { data, editWeeks, duplicateVersion } = useStore();
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [openDetails, setOpenDetails] = useState<Set<string>>(new Set());
+  const toggleDetails = (id: string) =>
+    setOpenDetails((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const program = data.programs.find((p) => p.id === programId);
   const version = program?.versions.find((v) => v.id === versionId);
   const week = version?.weeks.find((w) => w.id === weekId);
@@ -145,6 +174,7 @@ export default function WeekEditorPage() {
                       <span>Exercise</span>
                       {EXERCISE_FIELDS.map((f) => <span key={f.key}>{f.label}</span>)}
                       <span />
+                      <span />
                     </div>
                     {s.blocks.map((b) => (
                       <div key={b.id} className="border-b border-border last:border-0">
@@ -181,20 +211,103 @@ export default function WeekEditorPage() {
                           )}
                         </div>
                         {b.exercises.length === 0 && <div className="px-9 py-2 text-xs italic text-muted-foreground">No exercises in this block.</div>}
-                        {b.exercises.map((e) => (
-                          <div key={e.id} className={cn('group grid items-center gap-1 px-3 py-0.5 hover:bg-muted/30', COLS)} data-testid={`row-exercise-${e.id}`}>
-                            <GripVertical className="h-3.5 w-3.5 text-muted-foreground/30" />
-                            <Cell ro={ro} value={e.name} placeholder="Exercise name" className="font-semibold" onChange={(v) => updEx(s.id, b.id, e.id, { name: v })} testId={`input-exercise-name-${e.id}`} />
-                            {EXERCISE_FIELDS.map((f) => (
-                              <Cell key={f.key} ro={ro} value={e[f.key]} placeholder={f.ph} onChange={(v) => updEx(s.id, b.id, e.id, { [f.key]: v })} className={f.key === 'cadence' || f.key === 'weight' ? 'font-mono' : ''} testId={`input-${f.key}-${e.id}`} />
-                            ))}
-                            {!ro ? (
-                              <button onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: x.exercises.filter((y) => y.id !== e.id) }))} data-testid={`button-delete-exercise-${e.id}`} className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100">
-                                <Trash2 className="h-3 w-3" />
-                              </button>
-                            ) : <span />}
-                          </div>
-                        ))}
+                        {b.exercises.map((e) => {
+                          const tags = exerciseTags(e);
+                          const open = openDetails.has(e.id);
+                          return (
+                            <div key={e.id} className={cn(open && 'bg-muted/20')}>
+                              <div className={cn('group grid items-center gap-1 px-3 py-0.5 hover:bg-muted/30', COLS)} data-testid={`row-exercise-${e.id}`}>
+                                <GripVertical className="h-3.5 w-3.5 text-muted-foreground/30" />
+                                <div className="min-w-0">
+                                  <Cell ro={ro} value={e.name} placeholder="Exercise name" className="font-semibold" onChange={(v) => updEx(s.id, b.id, e.id, { name: v })} testId={`input-exercise-name-${e.id}`} />
+                                  {(tags || e.videoUrl) && (
+                                    <div className="flex items-center gap-1.5 px-1.5 pb-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground" data-testid={`text-exercise-tags-${e.id}`}>
+                                      {tags && <span className={cn(e.required && 'text-teal-ink')}>{tags}</span>}
+                                      {e.videoUrl && <PlayCircle className="h-3 w-3 text-teal-icon" aria-label="Has a video" />}
+                                    </div>
+                                  )}
+                                </div>
+                                {EXERCISE_FIELDS.map((f) => (
+                                  <Cell key={f.key} ro={ro} value={e[f.key]} placeholder={f.ph} onChange={(v) => updEx(s.id, b.id, e.id, { [f.key]: v })} className={f.mono ? 'font-mono' : ''} testId={`input-${f.key}-${e.id}`} />
+                                ))}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleDetails(e.id)}
+                                  title={open ? 'Hide details' : 'Type, modality, required, video'}
+                                  aria-expanded={open}
+                                  data-testid={`button-details-${e.id}`}
+                                  className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                                >
+                                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+                                </button>
+                                {!ro ? (
+                                  <button onClick={() => updBlock(s.id, b.id, (x) => ({ ...x, exercises: x.exercises.filter((y) => y.id !== e.id) }))} data-testid={`button-delete-exercise-${e.id}`} className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100">
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                ) : <span />}
+                              </div>
+                              {open && (
+                                <div className="grid gap-3 px-9 pb-3 pt-1 sm:grid-cols-[repeat(2,minmax(0,160px))_auto_minmax(0,1fr)] sm:items-end" data-testid={`panel-details-${e.id}`}>
+                                  <label className="space-y-1">
+                                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Type</span>
+                                    <select
+                                      className={selectClass}
+                                      disabled={ro}
+                                      value={e.exerciseType ?? ''}
+                                      onChange={(ev) => updEx(s.id, b.id, e.id, { exerciseType: (ev.target.value || null) as ExerciseType | null })}
+                                      data-testid={`select-type-${e.id}`}
+                                    >
+                                      <option value="">Not set</option>
+                                      {EXERCISE_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                    </select>
+                                  </label>
+                                  <label className="space-y-1">
+                                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Modality</span>
+                                    <select
+                                      className={selectClass}
+                                      disabled={ro}
+                                      value={e.modality ?? ''}
+                                      onChange={(ev) => updEx(s.id, b.id, e.id, { modality: (ev.target.value || null) as Modality | null })}
+                                      data-testid={`select-modality-${e.id}`}
+                                    >
+                                      <option value="">Not set</option>
+                                      {MODALITIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                    </select>
+                                  </label>
+                                  <label className={cn('flex h-8 items-center gap-2 text-xs', !ro && 'cursor-pointer')}>
+                                    <input
+                                      type="checkbox"
+                                      disabled={ro}
+                                      checked={e.required}
+                                      onChange={(ev) => updEx(s.id, b.id, e.id, { required: ev.target.checked })}
+                                      data-testid={`checkbox-required-${e.id}`}
+                                    />
+                                    Required
+                                  </label>
+                                  <label className="space-y-1">
+                                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Video link</span>
+                                    {ro ? (
+                                      e.videoUrl ? (
+                                        <a href={e.videoUrl} target="_blank" rel="noreferrer" className="block h-8 truncate text-xs leading-8 text-teal-ink underline">{e.videoUrl}</a>
+                                      ) : (
+                                        <span className="block h-8 text-xs leading-8 text-muted-foreground/60">—</span>
+                                      )
+                                    ) : (
+                                      <input
+                                        type="url"
+                                        value={e.videoUrl}
+                                        placeholder="https://…"
+                                        onChange={(ev) => updEx(s.id, b.id, e.id, { videoUrl: ev.target.value })}
+                                        data-testid={`input-video-${e.id}`}
+                                        className={selectClass}
+                                      />
+                                    )}
+                                  </label>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     ))}
                   </div>

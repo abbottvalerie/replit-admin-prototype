@@ -2,18 +2,89 @@ export type AthleteStatus = 'active' | 'invited' | 'removed';
 export type VersionStatus = 'draft' | 'published' | 'archived';
 export type Effort = 'Easy' | 'Moderate' | 'Hard';
 
+// Exercise types and modalities: the platform's enums (packages/core/src/schemas/programs.ts).
+export const EXERCISE_TYPES = [
+  { value: 'snatch', label: 'Snatch' },
+  { value: 'jerk', label: 'Jerk' },
+  { value: 'longcycle', label: 'Long cycle' },
+  { value: 'clean', label: 'Clean' },
+  { value: 'halfsnatch', label: 'Half snatch' },
+  { value: 'press', label: 'Press' },
+  { value: 'squat', label: 'Squat' },
+  { value: 'hinge', label: 'Hinge' },
+  { value: 'row', label: 'Row' },
+  { value: 'carry', label: 'Carry' },
+  { value: 'interval', label: 'Interval' },
+  { value: 'other', label: 'Other' },
+] as const;
+export type ExerciseType = (typeof EXERCISE_TYPES)[number]['value'];
+
+export const MODALITIES = [
+  { value: 'kettlebell', label: 'Kettlebell' },
+  { value: 'barbell', label: 'Barbell' },
+  { value: 'dumbbell', label: 'Dumbbell' },
+  { value: 'bodyweight', label: 'Bodyweight' },
+  { value: 'bike', label: 'Bike' },
+  { value: 'rower', label: 'Rower' },
+  { value: 'run', label: 'Run' },
+  { value: 'other', label: 'Other' },
+] as const;
+export type Modality = (typeof MODALITIES)[number]['value'];
+
+/**
+ * Mirrors the platform's program exercise (ProgramBlockExercise + its
+ * prescription). The platform stores sets, reps, weight, time, rpm and rpe as
+ * ranges whose `label` holds what the coach typed, so plain strings here map
+ * straight across. There is no tempo field.
+ */
 export interface Exercise {
   id: string;
   name: string;
+  exerciseType: ExerciseType | null;
+  modality: Modality | null;
   sets: string;
   reps: string;
   weight: string;
+  time: string;
+  /** Cadence, in reps per minute. */
+  rpm: string;
   rpe: string;
-  duration: string;
-  tempo: string;
-  cadence: string;
   rest: string;
+  required: boolean;
+  videoUrl: string;
   notes: string;
+}
+
+export const emptyExercise = (): Omit<Exercise, 'id'> => ({
+  name: '',
+  exerciseType: null,
+  modality: null,
+  sets: '',
+  reps: '',
+  weight: '',
+  time: '',
+  rpm: '',
+  rpe: '',
+  rest: '',
+  required: false,
+  videoUrl: '',
+  notes: '',
+});
+
+export const labelOf = <T extends { value: string; label: string }>(list: readonly T[], value: string | null) =>
+  list.find((o) => o.value === value)?.label ?? null;
+
+/** The platform's one-line summary, e.g. "5 × 10 • @ 24kg • 18 RPM • RPE 7 • Rest 30s". */
+export function summarizePrescription(e: Exercise): string {
+  const parts: string[] = [];
+  if (e.sets && e.reps) parts.push(`${e.sets} × ${e.reps}`);
+  else if (e.sets && e.time) parts.push(`${e.sets} × ${e.time}`);
+  else if (e.time) parts.push(e.time);
+  if (e.weight) parts.push(`@ ${e.weight}`);
+  if (e.rpm) parts.push(`${e.rpm} RPM`);
+  if (e.rpe) parts.push(`RPE ${e.rpe}`);
+  if (e.rest) parts.push(`Rest ${e.rest}`);
+  return parts.length ? parts.join(' • ') : 'No prescription yet';
 }
 export interface Block { id: string; name: string; exercises: Exercise[] }
 export interface Session { id: string; name: string; blocks: Block[] }
@@ -69,14 +140,15 @@ export interface WorkspaceData {
   feedback: Feedback[];
 }
 
-export const EXERCISE_FIELDS: { key: keyof Omit<Exercise, 'id' | 'name'>; label: string; ph: string }[] = [
+/** The columns of the week editor's exercise row, in order. */
+export type RowField = 'sets' | 'reps' | 'weight' | 'time' | 'rpm' | 'rpe' | 'rest' | 'notes';
+export const EXERCISE_FIELDS: { key: RowField; label: string; ph: string; mono?: boolean }[] = [
   { key: 'sets', label: 'Sets', ph: '5' },
   { key: 'reps', label: 'Reps', ph: '10/10' },
-  { key: 'weight', label: 'Weight', ph: '16kg' },
+  { key: 'weight', label: 'Weight', ph: '16kg', mono: true },
+  { key: 'time', label: 'Time', ph: '5:00', mono: true },
+  { key: 'rpm', label: 'RPM', ph: '18', mono: true },
   { key: 'rpe', label: 'RPE', ph: '7' },
-  { key: 'duration', label: 'Duration', ph: '5:00' },
-  { key: 'tempo', label: 'Tempo', ph: '2-0-X' },
-  { key: 'cadence', label: 'Cadence', ph: '18 rpm' },
   { key: 'rest', label: 'Rest', ph: '60s' },
   { key: 'notes', label: 'Notes', ph: 'Cue...' },
 ];
