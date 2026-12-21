@@ -4,6 +4,9 @@ import type { Athlete, Coach, Feedback, Program, Version, Week, WorkspaceData } 
 
 export type Mode = 'populated' | 'fresh';
 
+/** Prototype: days until a sample athlete's own Athlete Pro renews. */
+export const OWN_PRO_RENEWAL_DAYS = 18;
+
 let counter = 1000;
 export const uid = (p: string) => `${p}-${++counter}`;
 export const isoDaysFromToday = (d: number) => {
@@ -38,7 +41,10 @@ interface Ctx {
   resendInvite: (id: string) => void;
   removeAthlete: (id: string) => void;
   restoreAthlete: (id: string) => void;
-  acceptInvite: (id: string) => void;
+  /** 'ownPro': they already pay for Athlete Pro, so they go to Pending activation. */
+  acceptInvite: (id: string, billing?: 'none' | 'ownPro') => void;
+  /** Prototype: their renewal date has passed, so they move onto the coach's seat. */
+  activateSeat: (id: string) => void;
   createProgram: (name: string, description: string) => Program;
   duplicateVersion: (programId: string, versionId: string) => Version | undefined;
   publishVersion: (programId: string, versionId: string) => void;
@@ -86,9 +92,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return athlete;
       },
       resendInvite: (id) => patchAthletes((a) => ({ ...a, invitedDaysAgo: 0, resent: true }), [id]),
-      removeAthlete: (id) => patchAthletes((a) => ({ ...a, status: 'removed', assignment: null }), [id]),
+      removeAthlete: (id) => patchAthletes((a) => ({ ...a, status: 'removed', assignment: null, seatActivationAt: undefined }), [id]),
       restoreAthlete: (id) => patchAthletes((a) => ({ ...a, status: 'invited', invitedDaysAgo: 0 }), [id]),
-      acceptInvite: (id) => patchAthletes((a) => ({ ...a, status: 'active', joinedDaysAgo: 0 }), [id]),
+      acceptInvite: (id, billing = 'none') =>
+        patchAthletes(
+          (a) =>
+            billing === 'ownPro'
+              ? { ...a, status: 'pending', joinedDaysAgo: 0, seatActivationAt: isoDaysFromToday(OWN_PRO_RENEWAL_DAYS) }
+              : { ...a, status: 'active', joinedDaysAgo: 0, seatActivationAt: undefined },
+          [id],
+        ),
+      activateSeat: (id) =>
+        patchAthletes((a) => (a.status === 'pending' ? { ...a, status: 'active', seatActivationAt: undefined } : a), [id]),
       createProgram: (name, description) => {
         const program: Program = {
           id: uid('prg'),

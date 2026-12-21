@@ -4,7 +4,7 @@ import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStore, type Mode } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
-import type { Effort, VersionStatus, AthleteStatus } from '@/lib/types';
+import { ATHLETE_STATUS_LABEL, type Effort, type VersionStatus, type AthleteStatus } from '@/lib/types';
 
 /** Fix8 kettlebell mark: teal kettlebell silhouette with a crisp white tick */
 export function BellMark({ className, variant = 'brand' }: { className?: string; variant?: 'brand' | 'light' }) {
@@ -138,10 +138,11 @@ export function VersionPill({ status, number }: { status: VersionStatus; number?
 const athleteTone: Record<AthleteStatus, string> = {
   active: 'bg-[#22C55E]/15 text-[#15803D] dark:bg-[#22C55E]/20 dark:text-[#22C55E]',
   invited: 'bg-[#F5A524]/20 text-[#9A5B00] dark:bg-[#F5A524]/20 dark:text-[#F5A524]',
+  pending: 'bg-[#04A7C2]/15 text-[#02515E] dark:bg-[#04A7C2]/20 dark:text-[#5CE6D8]',
   removed: 'bg-muted text-muted-foreground',
 };
 export function AthletePill({ status }: { status: AthleteStatus }) {
-  return <span className={cn('inline-flex rounded-sm px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider', athleteTone[status])}>{status}</span>;
+  return <span className={cn('inline-flex rounded-sm px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider', athleteTone[status])}>{ATHLETE_STATUS_LABEL[status]}</span>;
 }
 
 const effortTone: Record<Effort, string> = {

@@ -80,7 +80,8 @@ export default function BillingPage() {
           </div>
           <dl className="mt-4 divide-y divide-border text-sm">
             <div className="flex justify-between py-2"><dt className="text-muted-foreground">Active athletes (use a seat)</dt><dd className="font-mono">{seats.used}</dd></div>
-            <div className="flex justify-between py-2"><dt className="text-muted-foreground">Pending invites (no seat until accepted)</dt><dd className="font-mono">{seats.pending}</dd></div>
+            <div className="flex justify-between py-2"><dt className="text-muted-foreground">Pending activation (seat starts at their renewal date)</dt><dd className="font-mono">{seats.pendingActivation}</dd></div>
+            <div className="flex justify-between py-2"><dt className="text-muted-foreground">Invites not yet accepted (no seat)</dt><dd className="font-mono">{seats.invited}</dd></div>
             <div className="flex justify-between py-2"><dt className="text-muted-foreground">Extra athletes × {money(PLAN.extraAthleteMonthly)}</dt><dd className="font-mono">{seats.extra} · {money(seats.extraMonthly)}/mo</dd></div>
             <div className="flex justify-between py-2 font-semibold">
               <dt>Estimated after trial</dt>

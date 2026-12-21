@@ -222,10 +222,7 @@ export function seedPopulated(): WorkspaceData {
       name: 'Sam Rivera',
       email: 'sam@riverakettlebell.com',
       business: 'Rivera Kettlebell Coaching',
-      location: 'Galway, Ireland',
-      bio: 'Snatch test prep, swing fundamentals and honest strength work. Every rep logged, every athlete seen.',
-      certification: 'StrongFirst SFG II',
-      timezone: 'Europe/Dublin',
+      certifications: ['StrongFirst SFG II', 'Kettlebell Sport Coach (IKSFA)'],
     },
     trialDaysLeft: 9,
     athletes: [
@@ -233,6 +230,7 @@ export function seedPopulated(): WorkspaceData {
       { id: 'ath-ben', firstName: 'Ben', lastName: 'Kowalski', email: 'ben.kowalski@proton.me', status: 'active', invitedDaysAgo: 22, joinedDaysAgo: 21, assignment: { programId: prg, versionId: v2, startDate: iso(-14) } },
       { id: 'ath-chloe', firstName: 'Chloe', lastName: 'Tan', email: 'chloe.tan@fastmail.com', status: 'active', invitedDaysAgo: 8, joinedDaysAgo: 6, assignment: null },
       { id: 'ath-dan', firstName: 'Dan', lastName: "O'Connor", email: 'dan.oconnor@gmail.com', status: 'invited', invitedDaysAgo: 3, assignment: null },
+      { id: 'ath-fiona', firstName: 'Fiona', lastName: 'Brennan', email: 'fiona.brennan@mail.ie', status: 'pending', invitedDaysAgo: 4, joinedDaysAgo: 2, seatActivationAt: iso(16), assignment: null },
       { id: 'ath-erin', firstName: 'Erin', lastName: 'Patel', email: 'erin.patel@outlook.com', status: 'removed', invitedDaysAgo: 60, joinedDaysAgo: 58, assignment: null },
     ],
     programs: [
@@ -271,7 +269,7 @@ export function seedPopulated(): WorkspaceData {
 
 export function seedFresh(): WorkspaceData {
   return {
-    coach: { name: 'New Coach', email: 'you@yourbusiness.com', business: '', location: '', bio: '', certification: '', timezone: 'Europe/Dublin' },
+    coach: { name: 'New Coach', email: 'you@yourbusiness.com', business: '', certifications: [] },
     trialDaysLeft: 9,
     athletes: [],
     programs: [],

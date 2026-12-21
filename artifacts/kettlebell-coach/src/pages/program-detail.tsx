@@ -60,7 +60,8 @@ export default function ProgramDetailPage() {
   /** Athletes on this program but on another version than `v`: the ones who could move to it. */
   const movableTo = (v: Version) => onProgram.filter((a) => a.assignment?.versionId !== v.id);
   /** Active athletes not yet on this program. */
-  const assignable = data.athletes.filter((a) => a.status === 'active' && a.assignment?.programId !== program.id);
+  // Accepted athletes (on the seat, or pending activation) can be given a program.
+  const assignable = data.athletes.filter((a) => (a.status === 'active' || a.status === 'pending') && a.assignment?.programId !== program.id);
 
   const open = (kind: 'publish' | 'assign' | 'move', version: Version) => {
     // Moving: preselect everyone who could move. Assigning: start empty.

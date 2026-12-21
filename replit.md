@@ -46,10 +46,20 @@ A clickable, front-end-only prototype of the Fix8 coach web journey (sign-up, at
 	- stacked exercise cards on phones (under 768px)
 	- the week rail's notes dot and title subtitle
 
+- **Athlete seat states match the platform's coach-assignment statuses** (`AthleteStatus` in `lib/types.ts`):
+	- **Invited** (`invited`): no seat yet.
+	- **Pending activation** (`pending`): accepted, but they already pay for Athlete Pro. They keep it until their renewal date (`seatActivationAt`). It's set not to renew, and then they move onto the coach's seat, with no billed seat until then.
+	- **Active** (`active`): on the coach's seat.
+	- **Removed** (the platform's `terminated`): final. "Re-invite" sends a new invite.
+	- Accepted athletes, whether active or pending, can be given programs.
+	- The invite preview's prototype switch shows the three accept outcomes. With no subscription they're active at once; with their own Pro they're pending; with billing the platform can't verify, accepting is refused.
+	- "Activate now" on a pending row is prototype-only: it simulates the renewal date passing.
+- **Coach profile:** the business name (the coaching organisation's name) and **any number of certifications**, both shown on invites. **No bio, location or timezone** (dropped by Val).
+- **Removing a Pending-activation athlete:** their own Athlete Pro stays set not to renew, and **the athlete is notified** so they can choose to turn renewal back on. It isn't resumed automatically: they may not want to keep paying if their coach also leaves the platform.
+
 ## Concepts still being decided (don't build further on them without asking)
 
-- Coach profile fields: bio, location, certification and timezone. The real platform doesn't store these yet.
-- Seat states for athletes who already pay for Pro themselves (they move onto the coach's seat at their renewal date).
+- Nothing open right now. Add new concepts here before building on them.
 
 ## User preferences
 

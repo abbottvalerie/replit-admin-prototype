@@ -31,11 +31,14 @@ export const seatHolders = (athletes: Athlete[]) => athletes.filter((a) => a.sta
 
 export function seatSummary(athletes: Athlete[]) {
   const used = seatHolders(athletes).length;
-  const pending = athletes.filter((a) => a.status === 'invited').length;
+  const invited = athletes.filter((a) => a.status === 'invited').length;
+  // Accepted but still on their own Athlete Pro until their renewal date.
+  const pendingActivation = athletes.filter((a) => a.status === 'pending').length;
   const extra = Math.max(0, used - PLAN.includedAthletes);
   return {
     used,
-    pending,
+    invited,
+    pendingActivation,
     extra,
     included: PLAN.includedAthletes,
     extraMonthly: extra * PLAN.extraAthleteMonthly,

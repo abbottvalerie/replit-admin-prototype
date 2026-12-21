@@ -67,7 +67,8 @@ export default function HomePage() {
 
   const hard = data.feedback.filter((f) => f.effort === 'Hard').slice(-3).reverse();
   const invited = data.athletes.filter((a) => a.status === 'invited');
-  const unassigned = data.athletes.filter((a) => a.status === 'active' && !a.assignment);
+  const unassigned = data.athletes.filter((a) => (a.status === 'active' || a.status === 'pending') && !a.assignment);
+  const activating = data.athletes.filter((a) => a.status === 'pending' && a.seatActivationAt);
   const drafts = data.programs.flatMap((p) => p.versions.filter((v) => v.status === 'draft').map((v) => ({ p, v })));
   const active = data.athletes.filter((a) => a.status === 'active' && a.assignment);
   const items = [
@@ -76,7 +77,8 @@ export default function HomePage() {
       return { id: f.id, icon: AlertTriangle, tone: 'text-destructive', title: `${a.firstName} logged a Hard session`, body: `Week ${f.week} · ${f.sessionName} — "${f.note.slice(0, 90)}${f.note.length > 90 ? '…' : ''}"`, href: `/athletes/${a.id}/feedback`, cta: 'Read' };
     }),
     ...invited.map((a) => ({ id: a.id, icon: MailWarning, tone: 'text-[#F5A524]', title: `${fullName(a)} hasn't accepted`, body: `Invite sent ${daysAgoLabel(a.invitedDaysAgo)} to ${a.email}`, href: '/athletes', cta: 'Resend' })),
-    ...unassigned.map((a) => ({ id: a.id + 'u', icon: UserX, tone: 'text-teal-icon', title: `${fullName(a)} has no program`, body: 'Active athlete, nothing on the calendar.', href: '/programs', cta: 'Assign' })),
+    ...activating.map((a) => ({ id: a.id + 'p', icon: Timer, tone: 'text-teal-icon', title: `${fullName(a)} moves to your seat on ${fmtDate(a.seatActivationAt!)}`, body: 'They keep their own Athlete Pro until then, so no seat is billed yet.', href: '/athletes', cta: 'View' })),
+    ...unassigned.map((a) => ({ id: a.id + 'u', icon: UserX, tone: 'text-teal-icon', title: `${fullName(a)} has no program`, body: 'Accepted your invite, nothing on the calendar.', href: '/programs', cta: 'Assign' })),
     ...drafts.map(({ p, v }) => ({ id: v.id, icon: FileClock, tone: 'text-muted-foreground', title: `${p.name} v${v.number} is still a draft`, body: v.changelog, href: `/programs/${p.id}`, cta: 'Review' })),
   ];
 

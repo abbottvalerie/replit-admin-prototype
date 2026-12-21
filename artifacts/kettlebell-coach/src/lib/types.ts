@@ -1,4 +1,19 @@
-export type AthleteStatus = 'active' | 'invited' | 'removed';
+/**
+ * An athlete's seat, using the platform's coach_assignments statuses (spec 07-coaching):
+ * - invited: invite sent, not accepted. No seat.
+ * - pending: accepted, but they already pay for Athlete Pro themselves. They keep
+ *   it until their renewal date (seatActivationAt), it's set not to renew, and
+ *   then they move onto the coach's seat. No billed seat until then.
+ * - active: on the coach's seat (billed).
+ * - removed: the platform's `terminated`. Final: "Re-invite" sends a new invite.
+ */
+export type AthleteStatus = 'invited' | 'pending' | 'active' | 'removed';
+export const ATHLETE_STATUS_LABEL: Record<AthleteStatus, string> = {
+  invited: 'Invited',
+  pending: 'Pending activation',
+  active: 'Active',
+  removed: 'Removed',
+};
 export type VersionStatus = 'draft' | 'published' | 'archived';
 export type Effort = 'Easy' | 'Moderate' | 'Hard';
 
@@ -171,6 +186,8 @@ export interface Athlete {
   invitedDaysAgo: number;
   joinedDaysAgo?: number;
   resent?: boolean;
+  /** Pending only: when their own Athlete Pro ends and they move onto the coach's seat. */
+  seatActivationAt?: string;
   assignment: Assignment | null;
 }
 export interface Feedback {
@@ -189,10 +206,8 @@ export interface Coach {
   name: string;
   email: string;
   business: string;
-  location: string;
-  bio: string;
-  certification: string;
-  timezone: string;
+  /** Any number, e.g. "StrongFirst SFG II". Shown on invites. */
+  certifications: string[];
 }
 export interface WorkspaceData {
   coach: Coach;
