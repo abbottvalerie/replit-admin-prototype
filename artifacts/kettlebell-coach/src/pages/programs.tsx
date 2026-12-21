@@ -44,11 +44,11 @@ export default function ProgramsPage() {
       ) : (
         <div className="overflow-hidden rounded-lg border border-card-border bg-card card-soft">
           <div className="hidden grid-cols-[minmax(0,1fr)_240px_180px_32px] gap-4 border-b border-border px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground md:grid">
-            <span>Program</span><span>Versions</span><span>Assigned athlete</span><span />
+            <span>Program</span><span>Versions</span><span>Athletes</span><span />
           </div>
           <ul className="divide-y divide-border stagger">
             {data.programs.map((p) => {
-              const assigned = p.versions.flatMap((v) => athletesOnVersion(data, v.id))[0];
+              const assigned = p.versions.flatMap((v) => athletesOnVersion(data, v.id));
               const weeks = Math.max(0, ...p.versions.map((v) => v.weeks.length));
               return (
                 <li key={p.id}>
@@ -61,13 +61,19 @@ export default function ProgramsPage() {
                       {[...p.versions].reverse().map((v) => <VersionPill key={v.id} status={v.status} number={v.number} />)}
                     </div>
                     <div className="flex items-center gap-2 min-w-0">
-                      {assigned ? (
+                      {assigned.length ? (
                         <>
-                          <Avatar first={assigned.firstName} last={assigned.lastName} size="sm" />
-                          <span className="truncate text-sm font-medium" data-testid={`text-assigned-${p.id}`}>{fullName(assigned)}</span>
+                          <div className="flex -space-x-2">
+                            {assigned.slice(0, 3).map((a) => (
+                              <Avatar key={a.id} first={a.firstName} last={a.lastName} size="sm" />
+                            ))}
+                          </div>
+                          <span className="truncate text-sm font-medium" data-testid={`text-assigned-${p.id}`}>
+                            {assigned.length === 1 ? fullName(assigned[0]) : `${assigned.length} athletes`}
+                          </span>
                         </>
                       ) : (
-                        <span className="font-mono text-xs text-muted-foreground" data-testid={`text-assigned-${p.id}`}>Unassigned</span>
+                        <span className="font-mono text-xs text-muted-foreground" data-testid={`text-assigned-${p.id}`}>Nobody yet</span>
                       )}
                     </div>
                     <ArrowRight className="hidden h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-teal-icon md:block" />

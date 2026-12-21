@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/lib/store';
+import { PLAN } from '@/lib/plan';
 import { Fix8Logo, StandaloneBar } from '@/components/kit';
 
 export default function WelcomePage() {
@@ -49,7 +50,7 @@ export default function WelcomePage() {
           <Button type="submit" size="lg" disabled={!name.trim()} className="mt-10 h-12 px-6 text-base group" data-testid="button-enter-workspace">
             Enter workspace <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>
-          <p className="mt-4 font-mono text-[11px] text-muted-foreground">{data.trialDaysLeft} days free · 5 athletes included · no card</p>
+          <p className="mt-4 font-mono text-[11px] text-muted-foreground">{PLAN.trialDays} days free · {PLAN.includedAthletes} athletes included · no card</p>
         </form>
       </div>
       <div className="relative hidden overflow-hidden bg-[#01262C] lg:block">

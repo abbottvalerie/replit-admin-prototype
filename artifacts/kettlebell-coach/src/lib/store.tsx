@@ -49,23 +49,10 @@ const StoreContext = createContext<Ctx | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('populated');
   const [all, setAll] = useState<Record<Mode, WorkspaceData>>(() => ({ populated: seedPopulated(), fresh: seedFresh() }));
-  const raw = all[mode];
-  // Guarantee at most one athlete is assigned per program even across HMR state
-  const data = useMemo<WorkspaceData>(() => {
-    const seenPrograms = new Set<string>();
-    let changed = false;
-    const athletes = raw.athletes.map((a) => {
-      if (a.status !== 'removed' && a.assignment) {
-        if (seenPrograms.has(a.assignment.programId)) {
-          changed = true;
-          return { ...a, assignment: null };
-        }
-        seenPrograms.add(a.assignment.programId);
-      }
-      return a;
-    });
-    return changed ? { ...raw, athletes } : raw;
-  }, [raw]);
+  // A published version can be assigned to many athletes, each with their own
+  // start date (decided with Val, 2026-12-21; matches the platform). Each
+  // athlete is on at most one program at a time.
+  const data = all[mode];
 
   const patch = useCallback(
     (fn: (d: WorkspaceData) => WorkspaceData) => setAll((prev) => ({ ...prev, [mode]: fn(prev[mode]) })),
@@ -141,18 +128,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...p,
           versions: p.versions.map((v) => (v.id === versionId ? { ...v, status: 'archived' } : v)),
         })),
-      assignAthletes: (ids, programId, versionId, startDate) => {
-        const targetId = ids[0];
-        if (!targetId) return;
-        patch((d) => ({
-          ...d,
-          athletes: d.athletes.map((a) => {
-            if (a.id === targetId) return { ...a, assignment: { programId, versionId, startDate } };
-            if (a.assignment?.programId === programId) return { ...a, assignment: null };
-            return a;
-          }),
-        }));
-      },
+      // Assigns every selected athlete to this version; anyone already on another
+      // program switches to this one. Other athletes on the program are untouched.
+      assignAthletes: (ids, programId, versionId, startDate) =>
+        patchAthletes((a) => ({ ...a, assignment: { programId, versionId, startDate } }), ids),
       moveAthletes: (ids, versionId) =>
         patchAthletes((a) => (a.assignment ? { ...a, assignment: { ...a.assignment, versionId } } : a), ids),
       unassignAthlete: (id) => patchAthletes((a) => ({ ...a, assignment: null }), [id]),
